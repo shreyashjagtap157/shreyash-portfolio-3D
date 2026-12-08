@@ -1,6 +1,6 @@
 # Shreyash Satish Jagtap — Portfolio: Full Documentation
 
-Version 1.0.0. Stack: React 18.3.1, Vite 5.4.11, Three.js 0.160.0, React Three Fiber 8.16.8, Drei 9.114.0. Node.js 20.19+ or 22 recommended (tested with Node 22.23.5, npm 10.9.9).
+Version 1.1.0. Stack: React 18.3.1, Vite 5.4.11, Three.js 0.160.0, React Three Fiber 8.16.8, Drei 9.114.0. All are stable releases. The new code does not use removed or deprecated APIs such as `THREE.Geometry` or `THREE.Clock`. Node.js 20.19+ or 22 recommended (tested with Node 22.23.5, npm 10.9.9).
 
 ---
 
@@ -12,7 +12,9 @@ A single-page site, top to bottom:
 |---|---------|--------|---------|
 | 0 | Loader | none (overlay) | Hatom-style boot sequence: five phases, 0–100 counter, progress bar, fade-out after about 3.2 s |
 | 1 | Navigation | fixed header | Brand mark, section links, GitHub, LinkedIn, theme switcher, mobile menu |
-| 2 | Hero | `#top` | 3D scene (wireframe core, two rings, six orbiting octahedra, particle field), name, role, tagline, CTAs |
+| 2 | Hero | `#top` | Shader-based 3D core with halo, three rings, 520 orbiting particles; name revealed word by word; role, tagline, CTAs |
+| 2a | Ticker | none | Looping focus-area strip |
+| 2b | About | `#about` | Bio and three principles |
 | 3 | Method | none | Specify, Build, Verify, Report as four cards |
 | 4 | Selected work | `#work` | Project cards: Omni, NexusAgent |
 | 5 | Experience and education | `#experience` | Vertical timeline (two roles) and the B.E. entry |
@@ -45,9 +47,13 @@ portfolio/
     └── components/
         ├── Loader.jsx          Boot overlay
         ├── Nav.jsx             Header, menu, theme switcher
-        ├── Hero.jsx            Hero layout; lazy-loads Hero3D
+        ├── Hero.jsx            Hero layout, word-by-word name reveal; lazy-loads Hero3D
         ├── Hero3D.jsx          Three.js scene (React Three Fiber)
         ├── SceneBoundary.jsx   Error boundary: hides the 3D scene if WebGL fails
+        ├── Ticker.jsx          Looping focus-area strip
+        ├── About.jsx           Bio and three principles
+        ├── ScrollProgress.jsx  Top scroll-progress bar
+        ├── Cursor.jsx          Custom cursor for mouse users
         ├── Method.jsx          Specify / Build / Verify / Report
         ├── Projects.jsx        Project cards
         ├── Experience.jsx      Timeline and education
@@ -82,21 +88,41 @@ Each entry gives contents, data source, animations, and 3D or model usage.
 - **Animations:** the copy uses `.reveal` (fade, rise, unblur). The scroll cue pulses (2.4 s loop).
 - **3D:** loads `Hero3D` through `React.lazy` inside `Suspense`, so the 800 KB Three.js chunk is fetched in parallel with first paint and does not block the text.
 
+### 3.3a About (`components/About.jsx`)
+- **Contents:** heading, three paragraphs, and three principle cards: Specify first, Small verified steps, Honest status.
+- **Data:** `about` and `principles` in `data.js`.
+- **Animations:** paragraphs and cards reveal on scroll, with a staggered delay on the cards.
+- **3D:** none.
+
+### 3.3b Ticker (`components/Ticker.jsx`)
+- **Contents:** a looping row of focus areas (Rust, Python, Java, Django, Claude API, MCP, and so on).
+- **Data:** `ticker` in `data.js`.
+- **Animations:** continuous horizontal scroll over 40 s. Non-essential, and it stops under reduced motion.
+
+### 3.3c Scroll progress and custom cursor
+- **ScrollProgress.jsx:** a 2 px bar fixed at the top. Width follows the scroll position.
+- **Cursor.jsx:** a dot and a lagging ring. Enabled only for fine pointers (`(pointer: fine)`), so touch devices keep the native cursor. The ring grows over links, buttons, and cards.
+
 ### 3.4 Hero 3D scene (`components/Hero3D.jsx`)
-This is the only 3D component. Every object is a built-in Three.js primitive, so no model files are needed.
+Every 3D object is generated in code. No external model or texture files are loaded.
 
-| Object | Primitive | Parameters | Material | Motion |
-|--------|-----------|------------|----------|--------|
-| Core | `icosahedronGeometry` | radius 1.1, detail 1 | `meshBasicMaterial`, wireframe, `theme.accent` | Continuous rotation on x (0.15 rad/s) and y (0.22 rad/s); wrapped in `Float` (speed 1.2, rotation 0.4, float 0.8) |
-| Ring A | `torusGeometry` | radius 2, tube 0.012, 16 radial, 256 tubular | `meshBasicMaterial`, `theme.accent2`, opacity 0.85 | Spins on z at 0.2 rad/s; tilted on x by π/2.4 |
-| Ring B | `torusGeometry` | radius 2.6, same tube | `meshBasicMaterial`, `theme.accent` | Spins on z at −0.12 rad/s; tilted on y by π/3 |
-| Orbs | `octahedronGeometry` | radius 0.09, detail 0 | `meshBasicMaterial`, alternating accent and accent2 | Six fixed positions on an ellipse (r 2.7 on x and z, y amplitude 0.6). Static relative to the rig |
-| Particles | drei `Sparkles` | count 150, scale 9, size 2, speed 0.3 | point sprites in `theme.accent` | Drifts continuously |
-| Rig | `group` | none | none | Eases toward pointer position: y rotation up to ±0.35 rad, x rotation up to ±0.25 rad (lerp factor 0.05 per frame) |
+| Object | Geometry | Material | Motion |
+|--------|----------|----------|--------|
+| Core | `IcosahedronGeometry` radius 1.2, detail 48 | Custom `ShaderMaterial`: simplex-noise vertex displacement (amplitude 0.16, time-animated) plus a Fresnel rim in `theme.accent` and `theme.accent2` | Surface flows continuously (`uTime` += delta, clamped to 0.05 s per frame) |
+| Halo | `SphereGeometry` radius 1.2 × scale 1.45, rendered from inside (BackSide) | Custom `ShaderMaterial`, additive blending, Fresnel glow in `theme.accent`, depth writes off | Static |
+| Ring A | `TorusGeometry` radius 2.1, tube 0.012 | `MeshStandardMaterial`, metalness 0.9, roughness 0.25, emissive `theme.accent2` | Spins on z at 0.18 rad/s |
+| Ring B | `TorusGeometry` radius 2.7, tube 0.008 | Same material, `theme.accent` | Spins on z at −0.11 rad/s |
+| Ring C | `TorusGeometry` radius 3.3, tube 0.005 | Same material, `theme.accent2` | Spins on z at 0.07 rad/s |
+| Particles | `InstancedMesh`, 520 instances of `SphereGeometry` (8×8) | `MeshBasicMaterial`, not tone-mapped; colours alternate accent and accent2 | Each particle orbits on its own sphere shell (radius 2.4–4.6) at its own speed, updated per frame |
+| Rig | `group` | none | Eases toward the pointer: y rotation ±0.4 rad, x rotation ±0.25 rad |
 
-- **Canvas:** `camera` at (0, 0, 6), FOV 45. `dpr` is `[1, 2]`, so high-DPI screens render at up to 2× but no higher. `gl` uses antialiasing and alpha, so the page background shows through.
-- **Theming:** colors come from the `theme` prop. Switching theme re-renders the scene with the new colors but keeps the same geometry.
-- **Models used:** none (procedural). See section 7 to add GLB models.
+- **Lighting and environment:** `RoomEnvironment` from `three/examples` is converted to a PMREM environment map (`StudioEnvironment`), so the metal rings reflect a studio room. No remote HDR file is fetched. Lights: ambient 0.25, directional 1.4, and a theme-coloured point light at intensity 18.
+- **Tone mapping:** ACES Filmic, exposure 1.15.
+- **Canvas:** camera at (0, 0, 7.5), FOV 40. `dpr` is `[1, 2]`. `alpha` is on, so the page background shows through.
+- **Theming:** the shader uniforms and material colours update when the theme changes. The geometry does not rebuild.
+- **Reduced motion:** the render loop switches to `demand`, and all time-based motion is turned off.
+- **Failure handling:** `SceneBoundary.jsx` wraps the scene. If WebGL or the scene fails, the scene is removed and the text stays.
+- **Models used:** none. The scene is procedural. To use a GLB, see section 7.
 
 ### 3.5 Method (`components/Method.jsx`)
 - **Contents:** four numbered cards (01 Specify, 02 Build, 03 Verify, 04 Report) with one-sentence descriptions.
@@ -256,10 +282,10 @@ The default scene uses primitives. To use real models:
 7. **Optional environment.** Add `<Environment preset="city" />` from drei inside the Canvas for reflections, but only if you switch to PBR materials. The current wireframe materials are unlit and do not need it.
 
 ### Changing the 3D look without models
-- Core detail: raise `icosahedronGeometry` detail from 1 to 2 for a denser wireframe (heavier on low-end devices).
+- Core detail: change the `IcosahedronGeometry` detail (48 by default). Lower it on weak devices.
 - Ring count: add `<Ring>` entries with different radius and speed.
-- Particle density: change `count` on `Sparkles` (150 is a comfortable default).
-- Pointer strength: change `0.35` and `0.25` in `Rig`.
+- Particle density: change `PARTICLES` in `Hero3D.jsx` (520 by default).
+- Pointer strength: change the `0.4` and `0.25` values in `Rig`.
 
 ---
 
@@ -339,6 +365,8 @@ Run `npm run build`, then in Pages choose Direct Upload and drop the `dist` fold
 
 ## 13. Verification checklist before going live
 
+Note: the last build was checked for compile errors only. The 3D scene and layout have not been visually verified in a browser on this machine, so this checklist must be done by you.
+
 - [ ] `npm install` completes with no errors.
 - [ ] `npm run build` completes with no errors.
 - [ ] `npm run preview` shows the loader, then the hero with the 3D scene.
@@ -354,7 +382,8 @@ Run `npm run build`, then in Pages choose Direct Upload and drop the `dist` fold
 
 ## 14. Known limits
 
-- The 3D scene uses primitives; it is not a photorealistic model. Replace parts with GLB models using section 7.
+- The 3D scene is procedural. It is not a photoreal model, and it has not been compared side by side with hatom.com. Replace parts with GLB models using section 7 if you want a sculpted look.
+- Visual result is unverified. The sandbox had no working browser, so only the build was tested.
 - Fonts load from Google Fonts at runtime, so an offline first visit uses system fonts.
 - The site has no CMS. All content changes require an edit to `data.js` and a rebuild.
 - The build has one large chunk (Three.js, about 804 kB). It is loaded lazily, but a very slow connection will feel it on the first visit.

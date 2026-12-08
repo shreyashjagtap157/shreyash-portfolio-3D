@@ -82,3 +82,22 @@ export const capabilities = [
   { group: 'Languages & Compilers', items: ['Rust', 'Language design', 'Specification writing'] },
   { group: 'Systems & Delivery', items: ['Git and GitHub', 'Local-first tooling', 'Static deployment'] },
 ];
+
+export const about = {
+  heading: 'Research-led engineering, from specification to running software.',
+  paragraphs: [
+    'I am a backend developer in Pune. My daily work is Django services and Java with generative-AI tooling at Puneri Pattern, where I started on 17 June 2026.',
+    'Outside client work I build original systems. Omni is a programming language bootstrapped in Rust. NexusAgent is an AI agent system. Both start from a written specification and are verified against it before the next step.',
+    'My long-term goal is to build original products and technology. Services are a means to that, not the end.',
+  ],
+};
+
+export const principles = [
+  { title: 'Specify first', text: 'A written problem and acceptance criteria come before code.' },
+  { title: 'Small verified steps', text: 'Each increment is tested against the specification before the next one begins.' },
+  { title: 'Honest status', text: 'Every project carries a maturity label, so nothing looks more finished than it is.' },
+];
+
+export const ticker = [
+  'Rust', 'Python', 'Java', 'Django', 'REST APIs', 'Claude API', 'MCP', 'Language design', 'Agents', 'Git', 'Specification', 'Verification',
+];

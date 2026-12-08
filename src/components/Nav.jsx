@@ -3,6 +3,7 @@ import { themes } from '../themes.js';
 import { profile } from '../data.js';
 
 const LINKS = [
+  ['#about', 'About'],
   ['#work', 'Work'],
   ['#experience', 'Experience'],
   ['#stack', 'Capabilities'],
