@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useState } from 'react';
+import { themes } from './themes.js';
+import { profile } from './data.js';
+import Loader from './components/Loader.jsx';
+import Nav from './components/Nav.jsx';
+import Hero from './components/Hero.jsx';
+import Method from './components/Method.jsx';
+import Projects from './components/Projects.jsx';
+import Experience from './components/Experience.jsx';
+import Capabilities from './components/Capabilities.jsx';
+import Credentials from './components/Credentials.jsx';
+import Contact from './components/Contact.jsx';
+
+const THEME_KEY = 'sj-portfolio-theme';
+
+export default function App() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return themes[saved] ? saved : 'void';
+    } catch {
+      return 'void';
+    }
+  });
+  const [loaded, setLoaded] = useState(false);
+  const handleLoaded = useCallback(() => setLoaded(true), []);
+
+  // Apply semantic tokens as CSS custom properties.
+  useEffect(() => {
+    const t = themes[theme];
+    const root = document.documentElement;
+    Object.entries(t).forEach(([k, v]) => {
+      if (typeof v === 'string') root.style.setProperty(`--${k}`, v);
+    });
+    root.dataset.theme = theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage unavailable */ }
+  }, [theme]);
+
+  // Scroll reveal: adds .in to .reveal elements once they enter the viewport.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.15 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <>
+      {!loaded && <Loader onDone={handleLoaded} />}
+      <Nav theme={theme} setTheme={setTheme} />
+      <main>
+        <Hero theme={themes[theme]} name={profile.name} />
+        <Method />
+        <Projects />
+        <Experience />
+        <Capabilities />
+        <Credentials />
+        <Contact />
+      </main>
+      <footer className="footer">
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <span>Built with React, Three.js and Vite</span>
+      </footer>
+    </>
+  );
+}

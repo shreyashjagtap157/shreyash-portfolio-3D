@@ -1,0 +1,16 @@
+import { profile } from '../data.js';
+
+export default function Contact() {
+  return (
+    <section id="contact" className="section contact" aria-labelledby="contact-title">
+      <p className="eyebrow reveal">Contact</p>
+      <h2 id="contact-title" className="section__title reveal">Let's build something precise.</h2>
+      <p className="section__lede reveal">{profile.intro}</p>
+      <div className="contact__links reveal">
+        <a className="btn btn--primary" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+        <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+      </div>
+    </section>
+  );
+}
