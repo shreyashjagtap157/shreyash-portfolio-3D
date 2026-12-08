@@ -107,7 +107,7 @@ This is the only 3D component. Every object is a built-in Three.js primitive, so
 - **Contents per card:** maturity badge, group label, name (large display font), summary, stack tags, "View on GitHub" link.
 - **Data:** `projects` in `data.js`. Current entries: Omni (Languages & Compilers, in progress) and NexusAgent (AI & Agent Systems, in progress).
 - **Animations:** reveal on scroll. Hover lifts the card 6 px, sets the accent border and a glow shadow, and shows a radial highlight behind the content.
-- **Behaviour note:** the radial highlight reads `--mx` and `--my`, which are not set by default, so it sits at the top centre of each card. To follow the cursor, add a `pointermove` handler that sets those two CSS variables as percentages on the card element (optional).
+- **Cursor glow:** `Projects.jsx` sets `--mx` and `--my` on each card from `onPointerMove`, and the radial highlight follows the pointer.
 - **Layout:** `auto-fit` grid, minimum 300 px per card.
 
 ### 3.7 Experience and education (`components/Experience.jsx`)
@@ -227,7 +227,7 @@ Open http://localhost:4173. Always run this before deploying. It serves the same
 |---------|-------|-----|
 | Blank 3D area | WebGL disabled or unavailable | Enable hardware acceleration or try another browser. The text still renders |
 | `npm install` fails with a prefix error | A user-level `.npmrc` sets `prefix` | Remove the `prefix` line from the `.npmrc` in your home directory, or run `npm install` from a clean folder |
-| Fonts look like system fonts | Space Grotesk and Inter are not loaded | Expected. Add the Google Fonts `<link>` in `index.html` if you want the display font (section 10) |
+| Fonts look like system fonts | Google Fonts blocked or offline | Check network access to fonts.googleapis.com (section 10) |
 | Loader stuck | Browser throttles `requestAnimationFrame` in background tabs | Bring the tab to the foreground |
 | Theme not saved | Storage disabled or private mode | Expected. The default Void theme still loads |
 
@@ -304,7 +304,7 @@ Run `npm run build`, then in Pages choose Direct Upload and drop the `dist` fold
 
 ## 10. Fonts and assets
 
-- Display and body fonts are named in `styles.css` (Space Grotesk, Inter) but not loaded. The page uses the system fallback until you add the fonts. To load them, add to the `<head>` of `index.html`:
+- Display and body fonts (Space Grotesk, Inter) are loaded from Google Fonts in `index.html`. If the font host is blocked, the page falls back to system fonts. The `<link>` tags are:
   ```html
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -319,7 +319,7 @@ Run `npm run build`, then in Pages choose Direct Upload and drop the `dist` fold
 
 - **Semantics:** one `h1` (name), `h2` per section, `ol` for timelines and steps, `nav` for links, `aria-pressed` on theme buttons, `aria-expanded` on the mobile menu, `role="status"` on the loader.
 - **Keyboard:** all controls are real buttons and links with visible focus rings.
-- **Reduced motion:** CSS animations and transitions are suppressed. To also stop the 3D animation, pass `frameloop="demand"` to `Canvas` in `Hero3D.jsx`, or render a static fallback when `window.matchMedia('(prefers-reduced-motion: reduce)').matches` is true.
+- **Reduced motion:** CSS animations and transitions are suppressed, and the 3D canvas uses `frameloop="demand"` so it does not animate continuously.
 - **Performance:** the Three.js bundle is lazy-loaded. `dpr` is capped at 2. The grain layer is a fixed element with `pointer-events: none`.
 - **Contrast:** body text is the `fg` token on `bg` in every theme should meet WCAG AA at body sizes, but this has not been measured. Check any custom colour with a contrast tool before adding it.
 
@@ -354,7 +354,6 @@ Run `npm run build`, then in Pages choose Direct Upload and drop the `dist` fold
 ## 14. Known limits
 
 - The 3D scene uses primitives; it is not a photorealistic model. Replace parts with GLB models using section 7.
-- The project-card glow does not follow the cursor until the optional handler in section 3.6 is added.
-- Fonts are not bundled, so the first render uses system fonts.
+- Fonts load from Google Fonts at runtime, so an offline first visit uses system fonts.
 - The site has no CMS. All content changes require an edit to `data.js` and a rebuild.
 - The build has one large chunk (Three.js, about 804 kB). It is loaded lazily, but a very slow connection will feel it on the first visit.
