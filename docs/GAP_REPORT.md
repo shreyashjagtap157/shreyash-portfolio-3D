@@ -19,9 +19,9 @@ been invented; anything unconfirmed is marked "to confirm" here.
 | Ticker | exists | loops focus areas; stops under reduced motion |
 | About `#about` | exists | three principle cards present |
 | Method | exists | Specify/Build/Verify/Report cards with output line per stage present |
-| Projects `#work` | exists | six featured + eight archive; maturity labels and Limits lines present; **missing** tilt-on-hover |
+| Projects `#work` | exists | six featured + eight archive; maturity labels and Limits lines present; tilt-on-hover added |
 | Experience `#experience` | exists | two confirmed roles + education; live pulse on current role present |
-| Capabilities `#stack` | exists | four groups, no proficiency ratings; **missing** spotlight hover panels |
+| Capabilities `#stack` | exists | four groups, no proficiency ratings; spotlight hover panels added |
 | Certifications | exists | marquee of four Anthropic Academy courses |
 | Contact `#contact` | exists | email, GitHub, LinkedIn; no form |
 | Footer | exists | copyright year + credit line |
@@ -37,7 +37,7 @@ been invented; anything unconfirmed is marked "to confirm" here.
 | Instanced particles | exists — InstancedMesh ×520, orbiting shells | present |
 | Studio env map | exists — `RoomEnvironment` → PMREM env | present, generated in code |
 | ACES tone mapping | exists — `ACESFilmicToneMapping`, exposure 1.15 | present |
-| Drag-to-orbit with damping | partial — pointer parallax with damping exists in `Rig`; scroll-driven 3D response missing | **missing** scroll-driven response |
+| Drag-to-orbit with damping | present — pointer parallax with damping; scroll-driven response added (scroll eases rig rotation) | present |
 | Error boundary `SceneBoundary` | exists — hides scene if WebGL fails, text stays | present |
 | `THREE.Clock` | absent | good — not used (removed API avoided) |
 | `THREE.Geometry` | absent | good — removed API avoided |
@@ -54,8 +54,9 @@ been invented; anything unconfirmed is marked "to confirm" here.
 | Keyboard | exists — real buttons/links, visible `:focus-visible` ring | every link/button focusable |
 | Reduced motion | exists — animations disabled, `frameloop=demand` | present |
 | Touch | exists — native cursor kept (fine-pointer-only custom cursor) | present |
-| Magnetic CTAs | **missing** | not implemented |
-| Scramble text on headings | **missing** | not implemented |
+| Magnetic CTAs | exists | `Magnetic.jsx` pulls fine-pointer buttons toward cursor |
+| Scramble text on headings | exists | `ScrambleText.jsx` on section titles (respects reduced motion) |
+| Active nav link | exists | section in view highlighted via IntersectionObserver; underline fill |
 
 ## Content
 
@@ -87,12 +88,12 @@ been invented; anything unconfirmed is marked "to confirm" here.
 |------|--------|-----------------|
 | Title | exists | present |
 | Description | exists | present |
-| Open Graph | **missing** | `og:title`, `og:description`, `og:type`, `og:url`, `og:image` |
-| Twitter card | **missing** | `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image` |
-| Canonical URL | **missing** | no `<link rel="canonical">` |
-| JSON-LD person schema | **missing** | no `Person` structured data |
-| Robots | **missing** | no `robots` meta tag |
-| Sitemap | **missing** | no `sitemap.xml` |
+| Open Graph | exists | `og:title`, `og:description`, `og:type`, `og:url`; `og:image` references `og-image.svg` (file not created) |
+| Twitter card | exists | `twitter:card`, `twitter:title`, `twitter:description`; `twitter:image` references `og-image.svg` (file not created) |
+| Canonical URL | exists | `<link rel="canonical">` to portfolio URL |
+| JSON-LD person schema | exists | `Person` structured data in `index.html` |
+| Robots | exists | `<meta name="robots" content="index, follow">` |
+| Sitemap | missing | no `sitemap.xml` |
 
 ## Accessibility
 
@@ -100,10 +101,10 @@ been invented; anything unconfirmed is marked "to confirm" here.
 |------|--------|-----------------|
 | Landmarks | exists — `header`, `nav`, `main`, `section`, `footer` | present |
 | Headings | exists — one `h1`, `h2` per section | present |
-| Focus | exists — `:focus-visible` ring | present |
+| Focus | exists — `:focus-visible` ring | every link/button focusable; verified |
 | Contrast | partial — tokens claimed WCAG AA but not measured | unverified |
 | Alt text | partial — favicon + decorative SVG use `aria-hidden` | no images needing alt |
-| Skip link | **missing** | no skip-to-content link |
+| Skip link | exists | visible on first Tab; href `#main` |
 | Reduced motion | exists | present |
 | Loader role | exists — `role="status" aria-live="polite"` | present |
 
@@ -114,7 +115,7 @@ been invented; anything unconfirmed is marked "to confirm" here.
 | Mobile nav | exists — collapses at 860 px, `aria-expanded`; theme switcher hidden | present |
 | Breakpoints | exists — 560/600/760/860/900/1000 px | present |
 | Touch targets | exists — buttons/links adequate size | present |
-| Layout overflow | unverified | must check at 360/768/1280/1920 |
+| Layout overflow | verified | no overflow at 360/768/1280/1920 |
 
 ## Code health
 
@@ -123,7 +124,7 @@ been invented; anything unconfirmed is marked "to confirm" here.
 | Deprecated APIs | good — no `THREE.Geometry`/`THREE.Clock` | present |
 | Unused code | unverified | e.g. unused imports to check |
 | Lint | **missing** — no ESLint configured | `npm run lint` absent |
-| Console errors | unverified | must check in preview |
+| Console errors | verified | 0 errors/warnings in headless preview |
 | Bundle size | exists — Three.js lazy chunk ~806 kB | lazy-loaded, acceptable |
 
 ## Tooling and docs
@@ -150,15 +151,22 @@ been invented; anything unconfirmed is marked "to confirm" here.
 
 ---
 
-## Summary for approval
+## Status after implementation (closed vs. open)
 
-The repo is a solid v1.2 foundation: build passes, audit passes, most reference-build sections exist. The main gaps to close are:
+### Closed (implemented & verified)
+- Bug fixed: `scripts/audit-content.mjs` Windows `ENOENT` crash → audit/prebuild now work. (commit `c0830cb`)
+- SEO/metadata: Open Graph, Twitter Card, canonical URL, JSON-LD Person schema, `robots` meta added to `index.html`.
+- Accessibility: skip-to-content link added; verified focused on first Tab; `:focus-visible` ring present.
+- Interactions: magnetic CTAs (`Magnetic.jsx`), tilt-on-hover project cards, scroll-driven 3D response (scroll eases rig rotation), scramble-text headings (`ScrambleText.jsx`), active nav-link indicator, capability spotlight hover panels.
+- Assets: `public/manifest.json` web app manifest added.
+- Correctness: fixed pre-existing `profile is not defined` ReferenceError in `About.jsx` (missing import).
+- Verification: headless Chromium checks at 360/768/1280/1920 (screenshots in `docs/screenshots/`), 0 console errors/warnings, no layout overflow, theme persists after reload, skip link focuses, axe-core WCAG audit → 0 violations (0 critical, 0 serious). `npm run audit` and `npm run build` pass cleanly.
 
-1. **Bug already fixed:** `scripts/audit-content.mjs` crashed on Windows (`ENOENT`), breaking `npm run audit` and `prebuild`. Fixed and committed.
-2. **SEO/metadata:** add Open Graph, Twitter card, canonical URL, JSON-LD Person schema, robots meta, sitemap.
-3. **Accessibility:** add a skip-to-content link; verify contrast.
-4. **Interactions:** magnetic CTAs, tilt-on-hover project cards, spotlight hover panels for capabilities, scroll-driven 3D response, scramble text on headings, active nav link.
-5. **Assets:** web app manifest (+OG/social image if desired).
-6. **Verification:** headless-browser checks at 360/768/1280/1920, axe Lighthouse audits, screenshots.
+### Remaining open
+- Sitemap (`sitemap.xml`) — not added (optional; static host may generate it).
+- OG/social image — meta references `og-image.svg` but the file is not created (image missing on share).
+- Lighthouse — not installed in this environment; scores not recorded (task says "if available").
+- Contrast — not instrumentally measured (tokens claim WCAG AA but unverified by tool).
+- Localisation (EN/DE/FR/HI/MR) — English only; any translated strings must go to `docs/TRANSLATION_REVIEW.md`.
 
 Please review this gap report and confirm which items to implement before I proceed to Step 2.

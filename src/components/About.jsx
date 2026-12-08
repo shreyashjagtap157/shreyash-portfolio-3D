@@ -1,4 +1,4 @@
-import { about, principles } from '../data.js';
+import { about, principles, profile } from '../data.js';
 import ScrambleText from './ScrambleText.jsx';
 
 export default function About() {

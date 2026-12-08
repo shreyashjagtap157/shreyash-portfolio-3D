@@ -35,31 +35,38 @@ portfolio/
 ├── README.md                   Quick start
 ├── .gitignore                  node_modules, dist, .DS_Store
 ├── public/
-│   └── favicon.svg             Tab icon (served as /favicon.svg)
+│   ├── favicon.svg             Tab icon (served as /favicon.svg)
+│   └── manifest.json           Web app manifest
 ├── docs/
-│   └── PORTFOLIO_DOCS.md       This document
+│   ├── PORTFOLIO_DOCS.md       This document
+│   └── GAP_REPORT.md           Gap inventory vs. the reference build
+├── scripts/
+│   ├── audit-content.mjs       Content/privacy audit (runs before build)
+│   └── verify.mjs              Headless-browser + axe verification helper
 └── src/
     ├── main.jsx                React root, StrictMode, imports styles
-    ├── App.jsx                 Theme state, token injection, scroll reveal, section order
+    ├── App.jsx                 Theme state, token injection, skip-to-content anchor, section order
     ├── data.js                 ALL editable text and facts (the content source)
     ├── themes.js               The four themes as semantic design tokens
     ├── styles.css              Global styles, animations, responsive rules
     └── components/
         ├── Loader.jsx          Boot overlay
-        ├── Nav.jsx             Header, menu, theme switcher
-        ├── Hero.jsx            Hero layout, word-by-word name reveal; lazy-loads Hero3D
-        ├── Hero3D.jsx          Three.js scene (React Three Fiber)
+        ├── Nav.jsx             Header, menu, theme switcher, active section link
+        ├── Hero.jsx            Hero layout, word-by-word name reveal, magnetic CTAs; lazy-loads Hero3D
+        ├── Hero3D.jsx          Three.js scene; pointer parallax + scroll-driven response
         ├── SceneBoundary.jsx   Error boundary: hides the 3D scene if WebGL fails
         ├── Ticker.jsx          Looping focus-area strip
         ├── About.jsx           Bio and three principles
         ├── ScrollProgress.jsx  Top scroll-progress bar
         ├── Cursor.jsx          Custom cursor for mouse users
         ├── Method.jsx          Specify / Build / Verify / Report
-        ├── Projects.jsx        Project cards
+        ├── Projects.jsx        Project cards with cursor-tracking tilt
         ├── Experience.jsx      Timeline and education
-        ├── Capabilities.jsx    Four capability panels
+        ├── Capabilities.jsx    Four capability panels with spotlight hover
         ├── Credentials.jsx     Certification marquee
-        └── Contact.jsx         Contact links
+        ├── Contact.jsx         Contact links
+        ├── Magnetic.jsx        Fine-pointer-only magnetic pull for buttons
+        └── ScrambleText.jsx    Character-scramble reveal for headings
 ```
 
 ---
@@ -340,7 +347,9 @@ Run `npm run build`, then in Pages choose Direct Upload and drop the `dist` fold
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
   ```
 - Favicon: `public/favicon.svg`. Replace it with your own mark, keeping the file name.
+- Manifest: `public/manifest.json` (web app manifest).
 - Images: there are none. To add a photo or screenshot, place it in `public/` and reference it with a root-relative path.
+- SEO: `index.html` carries `robots` meta, canonical URL, Open Graph and Twitter Card meta, and JSON-LD `Person` structured data (name, url, email, jobTitle, sameAs, knowsAbout).
 
 ---
 
