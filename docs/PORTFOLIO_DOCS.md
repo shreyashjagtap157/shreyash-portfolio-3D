@@ -389,3 +389,44 @@ Note: the last build was checked for compile errors only. The 3D scene and layou
 - Fonts load from Google Fonts at runtime, so an offline first visit uses system fonts.
 - The site has no CMS. All content changes require an edit to `data.js` and a rebuild.
 - The build has one large chunk (Three.js, about 804 kB). It is loaded lazily, but a very slow connection will feel it on the first visit.
+
+---
+
+## 15. Content audit and evidence map (dossier Section 30)
+
+### 15.1 Automated audit
+`npm run audit` scans `src/` for prohibited content. It also runs automatically before every build (`prebuild`), so a failing audit stops the build.
+
+Checks: phone numbers; the gaming handle; the excluded personal story; career-gap or job-search wording; the unverified "70+" figure; placeholder text; street-level address terms; proficiency ratings; production claims (negations are allowed); and unverified HackerRank or Rootcode links.
+
+The audit was tested with planted violations and failed each time, and it passes on the current source (20 files).
+
+### 15.2 Evidence map for public claims
+| Public claim | Source | Status |
+|---|---|---|
+| Name: Shreyash Satish Jagtap | Dossier Section 1.1; `profile.ts` in the portfolio repo | Confirmed |
+| Role: research-led software engineer and independent systems builder | Dossier Section 1.3 (proposal) | Positioning, accepted by you through the dossier |
+| Puneri Pattern internship, from July 2026, current | Dossier 6.3; earlier handoff correction | Current status to confirm |
+| Chordz Technologies internship, December 2024 to March 2026 | Dossier 6.2; your earlier notes | Dates confirmed; title and responsibilities to confirm |
+| B.E. Computer Science, PICT, 2018–2022, CGPA 8.73 | Your earlier profile notes | Wording to confirm against résumé |
+| CDAC PG-DAC, completed 2024 | Dossier 5.2 | Confirmed by you; course title to confirm |
+| Four Anthropic Academy courses | Your earlier notes | Confirm (dossier asks for documentation) |
+| Projects, maturity labels and repo links (14) | Dossier Section 8 (`projects.ts` declaration) | Declared status; not re-audited against each repo |
+| Project limits lines | Dossier Section 9 boundary notes | Based on the dossier's audit notes; re-verify before publishing |
+| Method: Specify, Build, Verify, Report | Dossier Section 15; handoff requirement | Approved design requirement |
+| Capability groups and tools | Dossier Section 7 | Inventory, not proficiency |
+
+### 15.3 Maturity audit
+Every displayed project carries its declared label. No project is labelled production-qualified. AetherOS is described as bounded kernel scope, not a finished OS. Helios has no runtime claim. Mosaic-µ states that its release gates are still open.
+
+### 15.4 Personal-contribution audit
+Forks and collaborative repositories are not presented as personal authorship. The Kilo Code fork card says it is fork work and not upstream. A per-project contribution line is left out until you confirm it. Projects still needing this: Kilo Code fork, Universal Education Platform, ACTSConnect, Decentralized IoT Network, and any others with team history.
+
+### 15.5 Privacy audit
+Not published: phone number, home address, precise residential location, government identifiers, birth date, family details, and the gaming handle. The personal creative-writing project and the creator-brand direction are excluded from the professional portfolio.
+
+### 15.6 Localisation audit
+Not implemented. Only English copy is present. Dossier Milestone D (EN, DE, FR, HI, MR) remains open and needs editorial translation, not only key parity.
+
+### 15.7 Validation record
+Build and audit pass on the current commit. Not yet done: browser checks, accessibility tests, responsive checks at the sizes the dossier lists, and live-site smoke tests.

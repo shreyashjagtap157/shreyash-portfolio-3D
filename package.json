@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "audit": "node scripts/audit-content.mjs",
+    "prebuild": "node scripts/audit-content.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
