@@ -21,7 +21,7 @@ export default function Hero({ theme }) {
             <span key={i} className="hero__word" aria-hidden="true" style={{ animationDelay: `${0.15 + i * 0.12}s` }}>{w}</span>
           ))}
         </h1>
-        <p className="hero__tagline reveal">{profile.tagline}</p>
+        <p className="hero__tagline reveal">{profile.headline} {profile.tagline}</p>
         <div className="hero__cta reveal">
           <a className="btn btn--primary" href="#work">View work</a>
           <a className="btn" href="#contact">Get in touch</a>

@@ -1,6 +1,6 @@
 # Shreyash Satish Jagtap — Portfolio: Full Documentation
 
-Version 1.1.0. Stack: React 18.3.1, Vite 5.4.11, Three.js 0.160.0, React Three Fiber 8.16.8, Drei 9.114.0. All are stable releases. The new code does not use removed or deprecated APIs such as `THREE.Geometry` or `THREE.Clock`. Node.js 20.19+ or 22 recommended (tested with Node 22.23.5, npm 10.9.9).
+Version 1.2.0. Stack: React 18.3.1, Vite 5.4.11, Three.js 0.160.0, React Three Fiber 8.16.8, Drei 9.114.0. All are stable releases. The new code does not use removed or deprecated APIs such as `THREE.Geometry` or `THREE.Clock`. Node.js 20.19+ or 22 recommended (tested with Node 22.23.5, npm 10.9.9).
 
 ---
 
@@ -16,7 +16,7 @@ A single-page site, top to bottom:
 | 2a | Ticker | none | Looping focus-area strip |
 | 2b | About | `#about` | Bio and three principles |
 | 3 | Method | none | Specify, Build, Verify, Report as four cards |
-| 4 | Selected work | `#work` | Project cards: Omni, NexusAgent |
+| 4 | Selected work | `#work` | Six featured project cards with limits, plus an archive of eight more |
 | 5 | Experience and education | `#experience` | Vertical timeline (two roles) and the B.E. entry |
 | 6 | Capabilities | `#stack` | Four capability groups |
 | 7 | Certifications | none | Infinite marquee of four Anthropic Academy certificates |
@@ -131,17 +131,17 @@ Every 3D object is generated in code. No external model or texture files are loa
 - **Layout:** four columns, two at 900 px and below, one at 560 px and below.
 
 ### 3.6 Projects (`components/Projects.jsx`)
-- **Contents per card:** maturity badge, group label, name (large display font), summary, stack tags, "View on GitHub" link.
-- **Data:** `projects` in `data.js`. Current entries: Omni (Languages & Compilers, in progress) and NexusAgent (AI & Agent Systems, in progress).
-- **Animations:** reveal on scroll. Hover lifts the card 6 px, sets the accent border and a glow shadow, and shows a radial highlight behind the content.
-- **Cursor glow:** `Projects.jsx` sets `--mx` and `--my` on each card from `onPointerMove`, and the radial highlight follows the pointer.
-- **Layout:** `auto-fit` grid, minimum 300 px per card.
+- **Contents:** six featured cards (Omni, Helios, NexusAgent, AetherOS, Mosaic-µ, Universal Education Platform). Each card shows maturity, group, summary, an explicit **Limits** line, stack tags, and a GitHub source link. Below them, an archive lists the other eight declared projects with the same fields.
+- **Data:** `projects` in `data.js`. The featured flag decides the split. All 14 entries come from the dossier's project inventory.
+- **Maturity labels:** Research, Specification, Prototype, In progress, Alpha, Candidate. Production qualification is not claimed for any project.
+- **Animations:** reveal on scroll. Cards get a cursor-following glow.
+- **Contribution:** the dossier requires personal contribution to be shown for forks and team work. No contribution text is written until you confirm it.
 
 ### 3.7 Experience and education (`components/Experience.jsx`)
-- **Contents:** a timeline with two roles (newest first): Puneri Pattern Pvt. Ltd. (17 Jun 2026 to present, marked live) and Chordz Technologies (Dec 2024 to Mar 2026). Then the B.E. Computer Science entry from PICT, 2018 to 2022, CGPA 8.73.
+- **Contents:** two confirmed internships, newest first: Puneri Pattern (July 2026 to present) and Chordz Technologies (December 2024 to March 2026). Then B.E. Computer Science (PICT, 2018 to 2022, CGPA 8.73) and CDAC PG-DAC (completed 2024).
+- **Omitted on purpose:** the earlier Software Development Trainee role, because its employer and dates are not confirmed. Add it once the résumé confirms them.
 - **Data:** `experience` and `education` in `data.js`.
-- **Animations:** timeline items reveal on scroll. The "live" dot pings (1.8 s loop, expanding ring).
-- **3D:** none.
+- **Animations:** reveal on scroll. The live dot pulses on the current role.
 
 ### 3.8 Capabilities (`components/Capabilities.jsx`)
 - **Contents:** four panels: AI & Agent Systems, Backend & APIs, Languages & Compilers, Systems & Delivery, each with a list of items. The content has no proficiency ratings, as required by the content guidance.
@@ -193,34 +193,36 @@ Themes are in `src/themes.js`. Each theme defines the same semantic keys. `App.j
 
 ## 5. Content editing (`src/data.js`)
 
-Edit this file only for text changes. Each export is consumed as follows:
+`data.js` is the only content file. Exports used:
 
-| Export | Used by | Notes |
-|--------|---------|-------|
-| `profile` | Nav, Hero, Contact, Footer | `name`, `shortName` (nav wordmark), `role`, `location`, `tagline`, `intro`, `email`, `github`, `linkedin` |
-| `method` | Method | Exactly four items |
-| `projects` | Projects | `id`, `name`, `group`, `maturity`, `summary`, `stack`, `href` |
-| `experience` | Experience | `role`, `org`, `place`, `period`, `current` (true shows the live pulse) |
-| `education` | Experience | `degree`, `org`, `period`, `detail` |
-| `certifications` | Credentials | Plain strings |
-| `capabilities` | Capabilities | `group` and `items` |
+| Export | Used by |
+|--------|---------|
+| `profile` | Nav, Hero, About, Contact, Footer. Holds name, role, headline, tagline, intro, email, GitHub, LinkedIn, portfolio URL, repo URL |
+| `about` | About (heading and paragraphs) |
+| `method` | Method (step, title, text, output) |
+| `principles` | About (three cards) |
+| `projects` | Projects (featured cards and archive) |
+| `experience`, `education`, `certifications` | Experience, Credentials |
+| `capabilities` | Capabilities |
+| `ticker` | Ticker |
 
-### Content rules built into the data
-- No invented metrics, titles, dates, or availability.
-- Maturity labels: research, specification, prototype, in progress, alpha, candidate.
-- The personal Earth–Aria story is excluded. The gaming handle (shocked_warrior) is not used. The canonical public name is Shreyash Satish Jagtap.
+### Source and rules
+- The content follows the Master Portfolio Context Dossier (29 November 2026).
+- No invented metrics, titles, dates, certifications, availability or proficiency levels.
 - Lead with engineering. Position as research-led software engineer and independent systems builder.
+- The professional name is Shreyash Satish Jagtap. The gaming handle is not used.
+- Not published: phone number, home address, government IDs, birth date, family details.
 
-### Items to confirm before publishing
-1. **NexusAgent summary.** The current line is a neutral placeholder: "An AI agent system project. A detailed write-up is pending." Replace it with a confirmed description and, if available, a link to its repository.
-2. **Omni maturity.** Set to "in progress". Change it if the true status is research, specification, prototype, alpha, or candidate.
-3. **Project links.** Both project links point to the GitHub profile. Replace them with repository URLs.
-4. **Kilo.** Not yet on the page because no confirmed description exists. Add it to `projects` once confirmed.
-5. **HackerRank and Rootcode.** URLs are unknown, so they are not included. Add them to `profile` and a Contact button if they exist.
-6. **Capability items.** The lists in `capabilities` are drawn from the known stack (Django, Java, Rust, Claude API, MCP, Git). Remove anything that does not reflect current working knowledge.
-7. **Experience detail.** Roles and dates come from the profile records. Add bullet achievements only from confirmed facts.
-
----
+### Open items (from the dossier, Section 24)
+1. Degree wording and CGPA: confirm against the résumé (currently B.E. Computer Science, PICT, CGPA 8.73, from your earlier profile notes).
+2. Chordz Technologies: confirm the exact title, responsibilities, and your personal contribution. The "70+ REST endpoints" figure is not used until its meaning is confirmed.
+3. Puneri Pattern: confirm the title and whether the role is still current. The start is July 2026, as the handoff corrected it.
+4. Earlier Software Development Trainee role: add with employer and dates once confirmed.
+5. Contribution text for forks and team projects (Kilo Code fork, UEP, ACTSConnect, and others).
+6. Public location: shows "India" only until you confirm Pune.
+7. HackerRank and Rootcode profile URLs: not included until you supply them.
+8. Anthropic Academy certificates: listed from your earlier notes. The dossier says other certifications need independent documentation, so confirm these four.
+9. Localisation: the dossier's five-locale requirement (EN, DE, FR, HI, MR) is not implemented in this build. The site is English only.
 
 ## 6. Local setup and commands
 

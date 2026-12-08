@@ -7,6 +7,7 @@ export default function About() {
         <div>
           <p className="eyebrow reveal">About</p>
           <h2 id="about-title" className="section__title reveal">{about.heading}</h2>
+          <p className="reveal about__intro">{profile.intro}</p>
         </div>
         <div className="about__body">
           {about.paragraphs.map((p, i) => (

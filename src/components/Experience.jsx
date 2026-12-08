@@ -19,7 +19,7 @@ export default function Experience() {
       {education.map((ed) => (
         <div key={ed.degree} className="edu reveal">
           <h4>{ed.degree}</h4>
-          <p>{ed.org} · {ed.period} · {ed.detail}</p>
+          <p>{ed.org} · {ed.period}{ed.detail ? ` · ${ed.detail}` : ''}</p>
         </div>
       ))}
     </section>

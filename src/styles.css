@@ -166,3 +166,16 @@ img, svg { display: block; max-width: 100%; }
 .principle h3 { font-family: var(--font-display); font-size: 22px; margin: 10px 0 8px; }
 .principle p { color: var(--muted); font-size: 15px; }
 @media (max-width: 900px) { .about__grid { grid-template-columns: 1fr; gap: 28px; } .principles { grid-template-columns: 1fr; } }
+
+/* ---- v1.2: dossier content ---- */
+.card__limits { color: var(--muted); font-size: 14px; }
+.card__limits strong { color: var(--fg); font-weight: 500; }
+.method__out { color: var(--muted); font-size: 13px; margin-top: 12px; }
+.method__out strong { color: var(--fg); font-weight: 500; }
+.about__intro { color: var(--muted); font-size: 17px; margin-top: 16px; }
+.archive { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.archive__item { display: grid; grid-template-columns: auto 200px 1fr; gap: 6px 20px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.archive__item a { color: var(--accent); font-size: 14px; justify-self: end; }
+.archive__sum { color: var(--muted); font-size: 14px; }
+.archive__lim { grid-column: 3; color: var(--muted); font-size: 13px; opacity: .8; }
+@media (max-width: 760px) { .archive__item { grid-template-columns: 1fr; } .archive__item a, .archive__lim { grid-column: auto; justify-self: start; } }
