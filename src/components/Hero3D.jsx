@@ -1,6 +1,9 @@
 // 3D scene built from Three.js primitives (no external model files).
 // Swap any primitive for a GLB with useGLTF from @react-three/drei; see docs/PORTFOLIO_DOCS.md section 7.
 import { useRef } from 'react';
+
+const reduceMotion =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Sparkles } from '@react-three/drei';
 
@@ -47,7 +50,7 @@ function Rig({ children }) {
 
 export default function Hero3D({ theme }) {
   return (
-    <Canvas camera={{ position: [0, 0, 6], fov: 45 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
+    <Canvas camera={{ position: [0, 0, 6], fov: 45 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }} frameloop={reduceMotion ? 'demand' : 'always'}>
       <Rig>
         <Float speed={1.2} rotationIntensity={0.4} floatIntensity={0.8}>
           <Core color={theme.accent} />
