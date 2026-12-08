@@ -1,10 +1,11 @@
 import { experience, education } from '../data.js';
+import ScrambleText from './ScrambleText.jsx';
 
 export default function Experience() {
   return (
     <section id="experience" className="section" aria-labelledby="exp-title">
       <p className="eyebrow reveal">Experience</p>
-      <h2 id="exp-title" className="section__title reveal">Where I have worked</h2>
+      <h2 id="exp-title" className="section__title reveal"><ScrambleText>Where I have worked</ScrambleText></h2>
       <ol className="timeline">
         {experience.map((e) => (
           <li key={e.org + e.period} className="timeline__item reveal">

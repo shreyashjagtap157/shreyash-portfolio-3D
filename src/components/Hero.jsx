@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { profile } from '../data.js';
 import SceneBoundary from './SceneBoundary.jsx';
+import Magnetic from './Magnetic.jsx';
 
 const Hero3D = lazy(() => import('./Hero3D.jsx'));
 
@@ -23,9 +24,9 @@ export default function Hero({ theme }) {
         </h1>
         <p className="hero__tagline reveal">{profile.headline} {profile.tagline}</p>
         <div className="hero__cta reveal">
-          <a className="btn btn--primary" href="#work">View work</a>
-          <a className="btn" href="#contact">Get in touch</a>
-          <a className="btn" href="#about">About</a>
+            <Magnetic><a className="btn btn--primary" href="#work">View work</a></Magnetic>
+            <Magnetic><a className="btn" href="#contact">Get in touch</a></Magnetic>
+            <Magnetic><a className="btn" href="#about">About</a></Magnetic>
         </div>
       </div>
       <div className="hero__meta">{profile.location} · Scroll</div>

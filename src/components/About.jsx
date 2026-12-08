@@ -1,4 +1,5 @@
 import { about, principles } from '../data.js';
+import ScrambleText from './ScrambleText.jsx';
 
 export default function About() {
   return (
@@ -6,7 +7,7 @@ export default function About() {
       <div className="about__grid">
         <div>
           <p className="eyebrow reveal">About</p>
-          <h2 id="about-title" className="section__title reveal">{about.heading}</h2>
+          <h2 id="about-title" className="section__title reveal"><ScrambleText>{about.heading}</ScrambleText></h2>
           <p className="reveal about__intro">{profile.intro}</p>
         </div>
         <div className="about__body">

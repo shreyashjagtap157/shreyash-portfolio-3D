@@ -1,9 +1,23 @@
 import { projects } from '../data.js';
+import ScrambleText from './ScrambleText.jsx';
 
 function trackPointer(e) {
   const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+  const mx = e.clientX - r.left;
+  const my = e.clientY - r.top;
+  const cx = r.width / 2;
+  const cy = r.height / 2;
+  const rx = ((my - cy) / cy) * -6;
+  const ry = ((mx - cx) / cx) * 6;
+  e.currentTarget.style.setProperty('--mx', `${mx}px`);
+  e.currentTarget.style.setProperty('--my', `${my}px`);
+  e.currentTarget.style.setProperty('--tilt', `rotateX(${rx}deg) rotateY(${ry}deg)`);
+}
+
+function resetTilt(e) {
+  e.currentTarget.style.removeProperty('--tilt');
+  e.currentTarget.style.removeProperty('--mx');
+  e.currentTarget.style.removeProperty('--my');
 }
 
 export default function Projects() {
@@ -12,11 +26,11 @@ export default function Projects() {
   return (
     <section id="work" className="section" aria-labelledby="work-title">
       <p className="eyebrow reveal">Selected work</p>
-      <h2 id="work-title" className="section__title reveal">Projects, with their status stated plainly</h2>
+      <h2 id="work-title" className="section__title reveal"><ScrambleText>Projects, with their status stated plainly</ScrambleText></h2>
       <p className="section__lede reveal">Each project shows its maturity and its limits. Labels are Research, Specification, Prototype, In progress, Alpha, or Candidate.</p>
       <div className="cards">
         {featured.map((p) => (
-          <article key={p.id} className="card reveal" onPointerMove={trackPointer}>
+          <article key={p.id} className="card reveal" onPointerMove={trackPointer} onPointerLeave={resetTilt}>
             <div className="card__top">
               <span className="badge">{p.maturity}</span>
               <span className="card__group">{p.group}</span>
