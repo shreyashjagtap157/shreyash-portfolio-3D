@@ -13,12 +13,33 @@ const LINKS = [
 export default function Nav({ theme, setTheme }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('#top');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const ids = ['#top', ...LINKS.map(([h]) => h)];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            setActive(`#${e.target.id}`);
+            break;
+          }
+        }
+      },
+      { rootMargin: '-20% 0% -65% 0%', threshold: 0 }
+    );
+    ids.forEach((id) => {
+      const el = document.querySelector(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
   }, []);
 
   return (
@@ -37,7 +58,9 @@ export default function Nav({ theme, setTheme }) {
 
       <nav id="nav-links" className={`nav__links ${open ? 'nav__links--open' : ''}`} onClick={() => setOpen(false)}>
         {LINKS.map(([href, label]) => (
-          <a key={href} href={href}>{label}</a>
+          <a key={href} href={href} className={active === href ? 'nav__link--active' : ''}>
+            {label}
+          </a>
         ))}
         <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
         <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>

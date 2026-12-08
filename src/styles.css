@@ -41,6 +41,10 @@ img, svg { display: block; max-width: 100%; }
 .nav__links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--muted); }
 .nav__links a { transition: color .3s; }
 .nav__links a:hover { color: var(--fg); }
+.nav__links a.nav__link--active { color: var(--fg); position: relative; }
+.nav__links a.nav__link--active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--accent); border-radius: 1px;
+}
 .nav__toggle { display: none; margin-left: auto; background: none; border: 1px solid var(--line); color: var(--fg); padding: 6px 12px; border-radius: 999px; font: inherit; cursor: pointer; }
 .theme-switch { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .theme-switch__btn { background: none; border: 0; color: var(--muted); font: 500 12px var(--font-body); padding: 6px 10px; border-radius: 999px; cursor: pointer; transition: all .3s var(--ease); }

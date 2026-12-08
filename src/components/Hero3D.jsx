@@ -217,11 +217,23 @@ function Particles({ theme }) {
 
 function Rig({ children }) {
   const ref = useRef();
-  useFrame((state) => {
+  const scrollRef = useRef(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      scrollRef.current = h > 0 ? window.scrollY / h : 0;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useFrame((state, delta) => {
     if (reduceMotion) return;
     const g = ref.current;
+    const s = scrollRef.current;
     g.rotation.y += (state.pointer.x * 0.4 - g.rotation.y) * 0.05;
     g.rotation.x += (-state.pointer.y * 0.25 - g.rotation.x) * 0.05;
+    g.rotation.z += (s * 0.15 - g.rotation.z) * 0.05;
   });
   return <group ref={ref}>{children}</group>;
 }
