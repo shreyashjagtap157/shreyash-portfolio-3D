@@ -1,9 +1,11 @@
 // Content and privacy audit. Fails (exit 1) if public content contains prohibited data or placeholders.
 // Run: npm run audit   (also runs before build via "prebuild")
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { join, dirname, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('../src/', import.meta.url).pathname;
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(SCRIPT_DIR, '..', 'src');
 const files = [];
 const walk = (d) => readdirSync(d).forEach((f) => {
   const p = join(d, f);
