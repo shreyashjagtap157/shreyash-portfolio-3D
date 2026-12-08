@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { profile } from '../data.js';
+import SceneBoundary from './SceneBoundary.jsx';
 
 const Hero3D = lazy(() => import('./Hero3D.jsx'));
 
@@ -7,9 +8,11 @@ export default function Hero({ theme }) {
   return (
     <section id="top" className="hero">
       <div className="hero__scene" aria-hidden="true">
-        <Suspense fallback={null}>
-          <Hero3D theme={theme} />
-        </Suspense>
+        <SceneBoundary>
+          <Suspense fallback={null}>
+            <Hero3D theme={theme} />
+          </Suspense>
+        </SceneBoundary>
       </div>
       <div className="hero__copy">
         <p className="eyebrow reveal">{profile.role}</p>

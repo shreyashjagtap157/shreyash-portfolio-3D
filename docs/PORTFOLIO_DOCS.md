@@ -47,6 +47,7 @@ portfolio/
         ├── Nav.jsx             Header, menu, theme switcher
         ├── Hero.jsx            Hero layout; lazy-loads Hero3D
         ├── Hero3D.jsx          Three.js scene (React Three Fiber)
+        ├── SceneBoundary.jsx   Error boundary: hides the 3D scene if WebGL fails
         ├── Method.jsx          Specify / Build / Verify / Report
         ├── Projects.jsx        Project cards
         ├── Experience.jsx      Timeline and education
@@ -198,7 +199,7 @@ Edit this file only for text changes. Each export is consumed as follows:
 ## 6. Local setup and commands
 
 ### 6.1 Requirements
-- Node.js 20.19 or newer (22 recommended). Check with `node -v`.
+- Node.js 20.19 or newer (22 recommended, pinned in `.nvmrc`). Check with `node -v`.
 - npm 10 or newer. Check with `npm -v`.
 - A modern browser with WebGL 2 for the 3D scene.
 
@@ -225,7 +226,7 @@ Open http://localhost:4173. Always run this before deploying. It serves the same
 ### 6.5 Troubleshooting
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| Blank 3D area | WebGL disabled or unavailable | Enable hardware acceleration or try another browser. The text still renders |
+| Blank 3D area | WebGL disabled or unavailable | Enable hardware acceleration or try another browser. `SceneBoundary.jsx` catches the failure, so the text still renders |
 | `npm install` fails with a prefix error | A user-level `.npmrc` sets `prefix` | Remove the `prefix` line from the `.npmrc` in your home directory, or run `npm install` from a clean folder |
 | Fonts look like system fonts | Google Fonts blocked or offline | Check network access to fonts.googleapis.com (section 10) |
 | Loader stuck | Browser throttles `requestAnimationFrame` in background tabs | Bring the tab to the foreground |
