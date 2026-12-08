@@ -179,3 +179,20 @@ img, svg { display: block; max-width: 100%; }
 .archive__sum { color: var(--muted); font-size: 14px; }
 .archive__lim { grid-column: 3; color: var(--muted); font-size: 13px; opacity: .8; }
 @media (max-width: 760px) { .archive__item { grid-template-columns: 1fr; } .archive__item a, .archive__lim { grid-column: auto; justify-self: start; } }
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  top: -9999px;
+  left: 0;
+  z-index: 101;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  border-radius: 4px;
+  text-decoration: underline;
+}
+.skip-link:focus {
+  top: 12px;
+}

@@ -62,7 +62,7 @@ export default function App() {
       <ScrollProgress />
       <Cursor />
       <Nav theme={theme} setTheme={setTheme} />
-      <main>
+      <main id="main">
         <Hero theme={themes[theme]} name={profile.name} />
         <Ticker />
         <About />
