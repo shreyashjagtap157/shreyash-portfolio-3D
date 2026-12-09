@@ -254,10 +254,10 @@ function Stage({ children, reducedMotion }) {
     const width = window.innerWidth;
     const hero = scrollState.chapter === 0;
     const layout = width >= 1200
-      ? (hero ? { x: 1.55, y: 0, scale: 0.78 } : { x: 3.35, y: 0.25, scale: 0.48 })
+      ? (hero ? { x: 2.2, y: 0, scale: 0.72 } : { x: 3.35, y: 0.25, scale: 0.48 })
       : width >= 768
-        ? (hero ? { x: 0, y: -0.75, scale: 0.62 } : { x: 1.35, y: -0.45, scale: 0.44 })
-        : (hero ? { x: 0, y: -1, scale: 0.42 } : { x: 0, y: -1.65, scale: 0.3 });
+        ? (hero ? { x: 0, y: -1.85, scale: 0.3 } : { x: 1.35, y: -0.45, scale: 0.44 })
+        : (hero ? { x: 0, y: -2.05, scale: 0.22 } : { x: 0, y: -1.65, scale: 0.3 });
 
     const group = outer.current;
     if (reducedMotion) {

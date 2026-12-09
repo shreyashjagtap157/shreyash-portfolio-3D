@@ -564,3 +564,17 @@ The CI build, audit, browser checks, and an npm audit result of zero vulnerabili
 - Loader completion timer cleanup is explicit.
 - Playwright waits for the loader to detach after both initial navigation and the theme-persistence reload before screenshots are captured.
 - The new hero and work screenshots are reviewed from the CI artifact, not inferred from a successful build alone.
+
+
+---
+
+## 23. Responsive hero composition update (v2.2.2)
+
+The viewport profiles were tuned after direct review of CI screenshots:
+
+- Desktop: narrower left copy column, smaller title scale and additional horizontal separation from the crystal.
+- Tablet: centered text with a smaller 3D stage lowered below the copy.
+- Mobile: the stage is reduced to 0.22 scale and lowered further so the CTA row remains unobstructed.
+- CI retains screenshot evidence at 360 px, 768 px and 1280 px in addition to automated layout assertions at 1920 px.
+
+No portfolio facts or project maturity labels were changed.

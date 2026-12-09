@@ -148,3 +148,15 @@ The visual scene remains procedural and lazy-loaded. Real-device frame-time, GPU
 - Project and capability panels retain a mostly opaque themed background with backdrop blur.
 - The loader's completion timer is cancelled during effect cleanup, including React StrictMode cleanup/unmount paths.
 - Playwright waits for the loader element to detach after both initial load and the theme-persistence reload before taking visual evidence. This prevents the progress overlay from contaminating screenshots.
+
+
+---
+
+## 13. Hero responsive composition refinement (v2.2.2)
+
+- Wide desktop (1200 px and above): the stage shifts farther right and scales slightly smaller; the left copy column is limited to 600 px and the hero name uses a lower maximum size to preserve a visible gap between title and crystal.
+- Tablet (768–1199 px): the hero copy remains centered; the stage is lowered below the text and scaled to 0.30.
+- Mobile (below 768 px): the stage is lowered further and scaled to 0.22 so the crystal no longer sits behind the CTA buttons. The scene remains present as a secondary visual, not a foreground control.
+- CI screenshot captures include 360 px, 768 px and 1280 px representative widths.
+
+The responsive layout is checked by document-width assertions and visual screenshot review. Real-device visual acceptance remains required.

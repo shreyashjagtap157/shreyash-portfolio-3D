@@ -171,7 +171,7 @@ try {
     if (width > 600 && layout.stageDisplay === 'none') fail('Stage indicator should be visible at ' + width + 'px');
     if (layout.menuDisplay !== (width <= 860 ? 'block' : 'none')) fail('Navigation breakpoint mismatch at ' + width + 'px');
     if (layout.canvasCount !== 1 || !layout.webgl) fail('WebGL did not initialize at ' + width + 'px: ' + JSON.stringify(layout));
-    if (width === 360 || width === 1280) {
+    if (width === 360 || width === 768 || width === 1280) {
       await page.screenshot({ path: join(screenshotDirectory, 'w' + width + '.png'), fullPage: false, timeout: 15000 });
     }
     console.log('VIEWPORT ' + width + 'px: ' + JSON.stringify(layout));

@@ -10,7 +10,7 @@
 | Chapters | Six stages from Seed through Contact, defined in src/chapters.js | Review chapter selection in a live browser |
 | Scroll/rendering | Frame-coalesced live section measurements; tested chapter resolver; chapter subscribers; resize observer; scroll/resize invalidates demand rendering | Check behavior under rapid scroll and section resize |
 | Reduced motion | Runtime media-query listener, demand frames, no continuous yaw/tilt/spin, content reveal settles on requested frames | Verify preference changes in supported browsers |
-| Responsive placement | Separate large, medium and narrow viewport profiles | Review screenshots at 360, 768, 1280 and 1920 px |
+| Responsive placement | Distinct desktop, tablet and mobile hero profiles; direct screenshot checks at 360, 768 and 1280 px | Review screenshots at 360, 768, 1280 and 1920 px |
 | Asset lifecycle | PMREM, room geometry/materials, lattice geometries/materials and dust geometry are disposed on unmount | Confirm no WebGL memory growth after theme changes/remounts |
 | Automated checks | npm test, content audit, Vite 8 build, npm audit gate, Playwright, axe-core, screenshots and GitHub Actions | Review first passing CI run and screenshots |
 | Deployment | Separate shreyash-portfolio-3d Worker target documented | Not deployed; wait for passing CI and visual acceptance |
