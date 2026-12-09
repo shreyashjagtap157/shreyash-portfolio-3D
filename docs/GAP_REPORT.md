@@ -1,6 +1,6 @@
 # Portfolio Gap Report
 
-> **Current status (9 December 2026, Lattice v2.2.1 engineering update):** The active scene is a procedural crystal and 48-node lattice. It has six chapters, live section-offset recalculation, shared chapter-state notifications, runtime reduced-motion support, demand-render invalidation, responsive scene placement, content-focused visual dimming, deterministic boundary tests, and a browser verification workflow. The tables that follow are historical v1.2/v1.4 inventory and are not a description of the active scene.
+> **Current status (9 December 2026, Lattice v2.2.5 engineering update):** The active scene is a procedural crystal and 48-node lattice. It has six chapters, live section-offset recalculation, shared chapter-state notifications, runtime reduced-motion support, demand-render invalidation, responsive scene placement, content-focused visual dimming, deterministic boundary tests, and a browser verification workflow. The tables that follow are historical v1.2/v1.4 inventory and are not a description of the active scene.
 
 ## Current-state assessment
 
@@ -10,9 +10,9 @@
 | Chapters | Six stages from Seed through Contact, defined in src/chapters.js | Review chapter selection in a live browser |
 | Scroll/rendering | Frame-coalesced live section measurements; tested chapter resolver; chapter subscribers; resize observer; scroll/resize invalidates demand rendering | Check behavior under rapid scroll and section resize |
 | Reduced motion | Runtime media-query listener, demand frames, no continuous yaw/tilt/spin, content reveal settles on requested frames | Verify preference changes in supported browsers |
-| Responsive placement | Distinct desktop, tablet and mobile hero profiles; direct screenshot checks at 360, 768 and 1280 px | Review screenshots at 360, 768, 1280 and 1920 px |
+| Responsive placement | Desktop left-copy/right-scene; tablet stage raised and scaled to 0.26; mobile stage scaled to 0.20 with all three CTAs on one row | Re-review final screenshots at 360, 768 and 1280 px |
 | Asset lifecycle | PMREM, room geometry/materials, lattice geometries/materials and dust geometry are disposed on unmount | Confirm no WebGL memory growth after theme changes/remounts |
-| Automated checks | npm test, content audit, Vite 8 build, npm audit gate, Playwright, axe-core, screenshots and GitHub Actions | Review first passing CI run and screenshots |
+| Automated checks | npm test, content audit, Vite 8 build, npm audit gate, Playwright, axe-core, responsive screenshots and GitHub Actions | Physical-device GPU/thermal testing remains open |
 | Deployment | Separate shreyash-portfolio-3d Worker target documented | Not deployed; wait for passing CI and visual acceptance |
 
 ## Historical inventory retained below
@@ -189,3 +189,16 @@ Project identity: `shreyash-portfolio-3d`, deployed separately from the existing
 - Localisation (EN/DE/FR/HI/MR) — English only; any translated strings must go to `docs/TRANSLATION_REVIEW.md`.
 
 Please review this gap report and confirm which items to implement before I proceed to Step 2.
+
+
+---
+
+## Current verification handoff — 9 December 2026 (v2.2.5)
+
+- Latest fully verified commit before the tablet-only adjustment: `58b31a38ef982b88933d0aca6688f36b9ef77226`.
+- CI run `48299680382`: success. npm audit: zero vulnerabilities. Content audit: 25 files, no prohibited content. Browser verification: six chapter labels, theme persistence, no document horizontal overflow at 360/768/1280/1920, one-row mobile CTAs at 360 px, WebGL initialized at all four widths, reduced-motion flow, mobile navigation, WebGL fallback, zero axe violations (mobile + desktop), zero browser console warnings/errors.
+- Evidence artifact: `portfolio-browser-evidence` attached to the run and retained by GitHub Actions until 23 December 2026.
+- Screenshots were visually inspected. Desktop hero composition and mobile CTA separation are accepted. At 768 px, the scene still approached the bottom scroll cue; v2.2.5 raises/reduces the tablet scene and must be reviewed in the next CI artifact.
+- Dependency graph caution: Vite 8.4.2 and @vitejs/plugin-react 6.3.1 are package.json targets. The tracked package-lock.json is not regenerated yet; CI resolves it in a temporary runner before npm ci and uploads the generated lockfile in the artifact. Commit that generated lockfile to make local npm ci reproducible, then remove the resolver step.
+- Not deployed. Cloudflare Worker configuration/secrets and first production deployment remain separate release gates.
+- Not measured: physical phone/browser performance, GPU memory, sustained frame times, thermal behavior, and network transfer on constrained connections.

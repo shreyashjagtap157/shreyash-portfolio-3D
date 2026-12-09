@@ -180,3 +180,12 @@ The layout remains responsive and keyboard-operable; no actions were removed or 
 
 - The mobile stage is shifted slightly upward while remaining below the single-row hero CTA group. This creates a visible separation between the lower lattice nodes and the "India · Scroll" cue.
 - The 0.20 stage scale and compact mobile CTA sizing remain unchanged.
+
+
+---
+
+## 16. Tablet scroll-cue clearance (v2.2.5)
+
+- The 768–1199 px hero profile moves the lattice upward and slightly reduces its scale (0.26). This preserves the secondary 3D focal point while separating its lower nodes from the fixed hero scroll cue.
+- The 360 px profile remains at scale 0.20 and its existing position; the 1200 px+ desktop left-copy/right-scene composition remains unchanged.
+- Acceptance: inspect the 768 px screenshot alongside the existing 360 px and 1280 px screenshots; all three hero actions remain visible and accessible.

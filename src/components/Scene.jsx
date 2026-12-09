@@ -256,7 +256,7 @@ function Stage({ children, reducedMotion }) {
     const layout = width >= 1200
       ? (hero ? { x: 2.2, y: 0, scale: 0.72 } : { x: 3.35, y: 0.25, scale: 0.48 })
       : width >= 768
-        ? (hero ? { x: 0, y: -1.85, scale: 0.3 } : { x: 1.35, y: -0.45, scale: 0.44 })
+        ? (hero ? { x: 0, y: -1.35, scale: 0.26 } : { x: 1.35, y: -0.45, scale: 0.44 })
         : (hero ? { x: 0, y: -2.1, scale: 0.2 } : { x: 0, y: -1.65, scale: 0.3 });
 
     const group = outer.current;

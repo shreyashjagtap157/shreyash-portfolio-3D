@@ -597,3 +597,16 @@ All desktop and tablet actions retain their existing styles.
 ## 25. Mobile scroll-cue clearance (v2.2.4)
 
 The 360 px screenshot review showed the final lattice nodes touching the lower hero scroll cue. The mobile stage Y position has been raised slightly; its scale remains 0.20 and all three CTA controls remain on one row.
+
+
+---
+
+## 26. Tablet scene spacing and current verification record (v2.2.5)
+
+- The 768–1199 px hero profile raises the lattice and scales it to 0.26 to clear the bottom scroll cue.
+- Mobile keeps its 0.20 scale, compact single-row three-CTA layout, and separate scene/cue spacing.
+- Desktop (1200 px+) keeps the left-aligned text column and right-side crystal.
+- Browser CI passed on commit `58b31a38ef982b88933d0aca6688f36b9ef77226`: six chapter labels, theme persistence, 360/768/1280/1920 viewport checks, WebGL fallback, reduced motion, mobile navigation, and axe-core mobile/desktop checks. Axe returned 0 violations on both audited viewports; browser console had 0 warnings/errors.
+- `npm audit --audit-level=moderate` reported 0 vulnerabilities on the CI-generated Vite 8 dependency graph.
+
+Known reproducibility gap: the committed `package-lock.json` still describes the pre-upgrade Vite 5/Drei dependency graph. CI currently runs `npm install --package-lock-only --ignore-scripts --no-audit` before `npm ci`, so the generated lockfile used by CI is correct and is attached to the browser evidence artifact, but a local `npm ci` from the committed lockfile is not yet the validated path. Replace and commit the generated lockfile before simplifying CI to strict `npm ci` only.
