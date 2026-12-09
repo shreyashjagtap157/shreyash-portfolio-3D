@@ -15,8 +15,8 @@ export const profile = {
   email: 'ssjagtap2016@gmail.com',
   github: 'https://github.com/shreyashjagtap157',
   linkedin: 'https://www.linkedin.com/in/shreyash-jagtap-48a359356/',
-  portfolioUrl: 'https://shreyash-portfolio.ssjagtap2016.workers.dev/',
-  repoUrl: 'https://github.com/shreyashjagtap157/shreyash-portfolio',
+  portfolioUrl: 'https://shreyash-portfolio-3d.ssjagtap2016.workers.dev/',
+  repoUrl: 'https://github.com/shreyashjagtap157/shreyash-portfolio-3d',
 };
 
 export const about = {

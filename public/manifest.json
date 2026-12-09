@@ -1,11 +1,11 @@
 {
-  "name": "Shreyash Satish Jagtap — Portfolio",
-  "short_name": "SJ Portfolio",
+  "name": "Shreyash Satish Jagtap \u2014 Interactive 3D Portfolio",
+  "short_name": "SJ 3D Portfolio",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#05060a",
   "theme_color": "#05060a",
-  "description": "Research-led software engineer and independent systems builder.",
+  "description": "Interactive 3D/WebGL portfolio of research-led software engineering and independent systems work.",
   "icons": [
     {
       "src": "/favicon.svg",

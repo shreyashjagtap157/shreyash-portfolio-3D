@@ -1,5 +1,5 @@
 {
-  "name": "shreyash-portfolio",
+  "name": "shreyash-portfolio-3d",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -8,7 +8,8 @@
     "audit": "node scripts/audit-content.mjs",
     "prebuild": "node scripts/audit-content.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy:cloudflare": "npm run build && cf deploy ./dist"
   },
   "dependencies": {
     "@react-three/drei": "9.114.0",

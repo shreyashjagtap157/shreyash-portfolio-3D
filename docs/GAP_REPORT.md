@@ -1,6 +1,6 @@
 # Portfolio Gap Report
 
-Inventory of `shreyash-portfolio` against the reference build and the
+Inventory of `shreyash-portfolio-3d` against the reference build and the
 content/design requirements. Status key: `exists` (present), `missing`
 (absent), `wrong` (present but incorrect/broken), `partial` (present but
 incomplete vs. the reference).
@@ -80,7 +80,7 @@ been invented; anything unconfirmed is marked "to confirm" here.
 | Images | absent — none used | none required by design |
 | Models | absent — scene is procedural | none required |
 | OG/social image | **missing** | no social-preview image |
-| Web app manifest | **missing** | no `site.webmanifest` |
+| Web app manifest | exists | `public/manifest.json` is the app manifest |
 
 ## SEO and metadata
 
@@ -88,8 +88,8 @@ been invented; anything unconfirmed is marked "to confirm" here.
 |------|--------|-----------------|
 | Title | exists | present |
 | Description | exists | present |
-| Open Graph | exists | `og:title`, `og:description`, `og:type`, `og:url`; `og:image` references `og-image.svg` (file not created) |
-| Twitter card | exists | `twitter:card`, `twitter:title`, `twitter:description`; `twitter:image` references `og-image.svg` (file not created) |
+| Open Graph | partial | `og:title`, `og:description`, `og:type`, `og:url`; no `og:image` until a real social preview asset is created |
+| Twitter card | partial | `summary` card, title and description; no `twitter:image` until a real social preview asset is created |
 | Canonical URL | exists | `<link rel="canonical">` to portfolio URL |
 | JSON-LD person schema | exists | `Person` structured data in `index.html` |
 | Robots | exists | `<meta name="robots" content="index, follow">` |
@@ -133,8 +133,8 @@ been invented; anything unconfirmed is marked "to confirm" here.
 |------|--------|-----------------|
 | README | exists — setup + scripts + Node version | present |
 | Scripts | exists — dev/audit/build/preview; `prebuild` runs audit | `audit` script path bug on Windows fixed (commit c0830cb) |
-| Node version | `.nvmrc` = 22 | runtime Node is 26.4.0 (discrepancy to note) |
-| Deploy config | **missing** — Cloudflare steps only in docs | no CI/deploy workflow file |
+| Node version | `.nvmrc` = 22 | current inspection runtime is Node 22.16.0; re-check the target machine before building |
+| Deploy config | no `cloudflare.config.ts` by design | deploy prebuilt `dist/` with `cf deploy ./dist`; Worker name is taken from `package.json`; no CI deploy workflow is configured |
 | Audit script | exists — `scripts/audit-content.mjs` | passes on current source; runs via `prebuild` |
 
 ## Open items (do not guess — await user input)
@@ -153,6 +153,8 @@ been invented; anything unconfirmed is marked "to confirm" here.
 
 ## Status after implementation (closed vs. open)
 
+Project identity: `shreyash-portfolio-3d`, deployed separately from the existing `shreyash-portfolio` 2D Worker. The target URL is `https://shreyash-portfolio-3d.ssjagtap2016.workers.dev/`; it is not live until the first deployment is completed.
+
 ### Closed (implemented & verified)
 - Bug fixed: `scripts/audit-content.mjs` Windows `ENOENT` crash → audit/prebuild now work. (commit `c0830cb`)
 - SEO/metadata: Open Graph, Twitter Card, canonical URL, JSON-LD Person schema, `robots` meta added to `index.html`.
@@ -164,7 +166,7 @@ been invented; anything unconfirmed is marked "to confirm" here.
 
 ### Remaining open
 - Sitemap (`sitemap.xml`) — not added (optional; static host may generate it).
-- OG/social image — meta references `og-image.svg` but the file is not created (image missing on share).
+- OG/social image — no social preview asset is configured yet; create and verify a real image before adding `og:image` / `twitter:image`.
 - Lighthouse — not installed in this environment; scores not recorded (task says "if available").
 - Contrast — not instrumentally measured (tokens claim WCAG AA but unverified by tool).
 - Localisation (EN/DE/FR/HI/MR) — English only; any translated strings must go to `docs/TRANSLATION_REVIEW.md`.

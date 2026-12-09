@@ -313,28 +313,59 @@ To reorder sections, move the component line in `App.jsx`. To add a section, cre
 
 ---
 
-## 9. Deployment on Cloudflare (free tier)
+## 9. Deployment on Cloudflare Workers (static assets)
 
-Cloudflare Pages serves the static `dist/` output at no cost. The site has no database and no server code.
+This is a client-rendered React/Vite single-page application. It has no server-side routes or backend in this bundle, so publish the built `dist/` directory as a Cloudflare Workers Static Assets / assets-only Worker. The 3D portfolio is a separate deployment from the existing 2D portfolio.
 
-### 9.1 Steps
-1. Push the repository to GitHub only when you are ready to deploy (the project has been kept local until then).
-2. In the Cloudflare dashboard, go to Workers & Pages, then Create, then Pages, then Connect to Git.
-3. Select the repository and set:
-   - Framework preset: Vite (or None)
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Node version: set the environment variable `NODE_VERSION` to `22`
-4. Deploy. Cloudflare gives a `*.pages.dev` address.
-5. Optional: add a custom domain later under the project's Custom domains tab. No custom domain exists today.
+### 9.1 Project identity
 
-### 9.2 Alternative: direct upload
-Run `npm run build`, then in Pages choose Direct Upload and drop the `dist` folder.
+- Worker name: `shreyash-portfolio-3d`
+- Target URL after first deployment: `https://shreyash-portfolio-3d.ssjagtap2016.workers.dev/`
+- Existing 2D Worker that must remain untouched: `shreyash-portfolio`
+- Node.js: 22 (`.nvmrc`)
 
-### 9.3 After deploying
-- Test the production URL in Chrome, Firefox, and Safari, including a phone-size viewport.
-- Confirm the theme switch persists after reload.
-- Confirm the GitHub and LinkedIn links open in new tabs.
+The Worker name is set as the npm package name in `package.json`. With no `cloudflare.config.ts`, the Cloudflare CLI uses that package name when deploying a static directory.
+
+### 9.2 First deployment
+
+Install and sign in to the Cloudflare CLI (`cf`):
+
+```bash
+npm install --global cf@latest
+cf auth login
+cf auth whoami
+```
+
+From the repository root, install dependencies, audit content, build, then deploy the generated directory:
+
+```bash
+npm ci
+npm run audit
+npm run build
+cf deploy ./dist
+```
+
+Or run the package convenience script after authentication:
+
+```bash
+npm run deploy:cloudflare
+```
+
+`cf deploy ./dist` skips the CLI's build step and publishes the supplied directory as an assets-only Worker. It must only be used after a successful Vite build. Do not deploy the source tree directly.
+
+### 9.3 GitHub publication
+
+Publish this source as a new repository named `shreyash-portfolio-3d` under `shreyashjagtap157`. Do not reuse or overwrite `shreyash-portfolio`, which contains the 2D portfolio. If creating the repository through GitHub's web interface, leave it empty so the existing project Git history can be pushed intact. Then update the local `origin` to the new repository and push `main`.
+
+### 9.4 After deploying
+
+- Open the Workers.dev target URL and confirm the page and 3D hero load.
+- Verify that the `SceneBoundary` fallback retains all non-3D content when WebGL is unavailable.
+- Test Chrome, Firefox and Safari, including a phone-sized viewport.
+- Confirm theme persistence and external GitHub / LinkedIn links.
+- Open the existing 2D Worker URL and confirm it remains unchanged.
+
+No custom domain, routes, account settings or existing Worker configuration need to be changed for this first launch. See [`docs/DEPLOYMENT.md`](DEPLOYMENT.md) for current handoff status and safeguards.
 
 ---
 
