@@ -61,19 +61,11 @@ Use Node.js 22 as pinned by `.nvmrc`.
 
 Cloudflare's static-directory deploy form skips its own build and deploys the supplied directory as an assets-only Worker. The CLI uses the `package.json` name for the Worker when no `cloudflare.config.ts` exists. See the official guides linked below.
 
-## Create and push the new GitHub repository
+## GitHub repository
 
-Create a **new public repository** named `shreyash-portfolio-3d` under `shreyashjagtap157` (do not reuse `shreyash-portfolio`). Keep the repository empty when creating it; this bundle already contains Git history.
+The separate public repository already exists at https://github.com/shreyashjagtap157/shreyash-portfolio-3D. The main branch contains the procedural Lattice implementation and its current scene specification. Continue on this repository; do not create another repository or reuse the 2D portfolio repository.
 
-Then from the checked-out project directory, replace the bundle's local `origin` with the new GitHub repository and push the existing `main` history:
-
-```bash
-git remote remove origin
-git remote add origin https://github.com/shreyashjagtap157/shreyash-portfolio-3d.git
-git push --set-upstream origin main
-```
-
-The repository name should be exactly `shreyash-portfolio-3d` to keep the code, Worker and URL naming consistent.
+GitHub Actions runs dependency installation, audit, unit tests, the production build, Playwright browser checks, axe-core accessibility checks, and responsive screenshot capture. It has no Cloudflare deployment step.
 
 ## Deployment safeguards
 
@@ -84,20 +76,15 @@ The repository name should be exactly `shreyash-portfolio-3d` to keep the code, 
 - Rebuild after source changes before deploying. Never deploy the source tree as if it were the Vite build output.
 - Confirm the published site loads the hero text when WebGL is unavailable; `SceneBoundary` is intended to preserve the non-3D content.
 
-## Known validation and publication status for this handoff
+## Known validation and publication status (9 December 2026)
 
-This handoff updates the repository identity and provides the deployment procedure. It does **not** claim that the build, GitHub publication or Cloudflare deployment has completed.
+- The GitHub repository is published and its main branch is maintained with fast-forward commits.
+- The content audit and dependency-free scroll-state unit tests pass locally.
+- Package installation in the authoring environment could not resolve registry.npmjs.org, so the local Vite build and browser suite remain unverified. GitHub Actions is configured to run those checks on the remote runner.
+- The Cloudflare Worker shreyash-portfolio-3d has not been created or deployed by this work. The existing 2D Worker shreyash-portfolio remains untouched.
+- No Cloudflare resource, domain, secret, route or deployment was changed.
 
-Verified account state during this handoff:
-
-- Cloudflare authentication is connected to `ssjagtap2016@gmail.com` and the account/subdomain above.
-- The existing `shreyash-portfolio` Worker is present.
-- A lookup for `shreyash-portfolio-3d` returned `404` (not created yet).
-- A lookup for `shreyashjagtap157/shreyash-portfolio-3d` returned GitHub `404` (repository not created yet).
-- The installed GitHub connector does not expose a create-repository operation, and this runtime has no authenticated Git push credential. Create the empty public repository in GitHub first, then push the prepared Git history.
-- `npm ci` could not complete because this environment could not resolve `registry.npmjs.org`; Vite is not installed, so no `dist/` build exists. The Cloudflare CLI is also not installed here. The content audit and JSON metadata checks passed, but there is no deployable build to upload.
-
-Re-run the validation commands above before publishing. Do not create a placeholder Worker: deploy only after the Vite build succeeds.
+Do not create a placeholder Worker. Deploy only after the Vite production build succeeds, browser evidence is reviewed, and a separate deployment action is explicitly authorized.
 
 ## Official Cloudflare references
 

@@ -1,5 +1,22 @@
 # Portfolio Gap Report
 
+> **Current status (9 December 2026, Lattice v2.1 engineering update):** The active scene is a procedural crystal and 48-node lattice. It has six chapters, shared chapter-state notifications, runtime reduced-motion support, demand-render invalidation, responsive scene placement, deterministic unit tests, and a browser verification workflow. The tables that follow are historical v1.2/v1.4 inventory and are not a description of the active scene.
+
+## Current-state assessment
+
+| Area | Current implementation | Remaining work |
+|---|---|---|
+| 3D subject | Procedural crystal, 48 nodes, 94 line segments, no downloaded models or textures | Visual review and physical-device performance measurements |
+| Chapters | Six stages from Seed through Contact, defined in src/chapters.js | Review chapter selection in a live browser |
+| Scroll/rendering | Shared progress state; chapter subscribers; scroll/resize invalidates demand rendering | Check behavior under rapid scroll and section resize |
+| Reduced motion | Runtime media-query listener, demand frames, no continuous yaw/tilt/spin, content reveal settles on requested frames | Verify preference changes in supported browsers |
+| Responsive placement | Separate large, medium and narrow viewport profiles | Review screenshots at 360, 768, 1280 and 1920 px |
+| Asset lifecycle | PMREM, room geometry/materials, lattice geometries/materials and dust geometry are disposed on unmount | Confirm no WebGL memory growth after theme changes/remounts |
+| Automated checks | npm test, content audit, Vite build, Playwright, axe-core, screenshots and GitHub Actions | Review first passing CI run and screenshots |
+| Deployment | Separate shreyash-portfolio-3d Worker target documented | Not deployed; wait for passing CI and visual acceptance |
+
+## Historical inventory retained below
+
 Inventory of `shreyash-portfolio-3d` against the reference build and the
 content/design requirements. Status key: `exists` (present), `missing`
 (absent), `wrong` (present but incorrect/broken), `partial` (present but

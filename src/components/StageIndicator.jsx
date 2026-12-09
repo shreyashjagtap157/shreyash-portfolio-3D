@@ -1,18 +1,14 @@
-import { useEffect, useState } from 'react';
-import { scrollState } from '../scrollState.js';
-
-// Labels follow the scene chapters in docs/SCENE_SPEC.md (section 2).
-export const STAGES = ['Seed', 'Principles', 'Projects', 'Path', 'Capabilities', 'Contact'];
+import { useSyncExternalStore } from 'react';
+import { PORTFOLIO_CHAPTERS } from '../chapters.js';
+import { getActiveChapter, subscribeToChapter } from '../scrollState.js';
 
 export default function StageIndicator() {
-  const [chapter, setChapter] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setChapter((c) => (c === scrollState.chapter ? c : scrollState.chapter)), 120);
-    return () => clearInterval(id);
-  }, []);
+  const chapter = useSyncExternalStore(subscribeToChapter, getActiveChapter, () => 0);
+  const activeChapter = PORTFOLIO_CHAPTERS[chapter] ?? PORTFOLIO_CHAPTERS[0];
+
   return (
     <div className="stage" aria-hidden="true">
-      <span>Phase 0{chapter + 1}</span> · {STAGES[chapter]}
+      <span>Phase 0{chapter + 1}</span> · {activeChapter.label}
     </div>
   );
 }

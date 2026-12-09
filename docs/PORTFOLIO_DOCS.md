@@ -520,3 +520,22 @@ The sample-model scene in section 17 has been removed. `docs/SCENE_SPEC.md` is t
 - Assets: none. Everything is generated in code. `public/models/` is deleted.
 - Post-processing: none.
 - Visual quality is unverified. The test plan in the spec has not been run.
+
+
+---
+
+## 20. Lattice v2.1 engineering and verification
+
+The v2.0 visual design is retained. The following engineering refinements address chapter synchronization, reduced-motion rendering and test portability:
+
+- src/chapters.js centralizes the six chapter IDs and labels.
+- src/scrollState.js exposes a minimal external-store subscription for chapter changes while keeping scroll and pointer coordinates frame-friendly.
+- StageIndicator.jsx uses useSyncExternalStore; it no longer polls on a timer.
+- ScrollProgress.jsx updates chapter state, measures after layout/font changes, and records window pointer position for subtle stage parallax.
+- Scene.jsx observes the reduced-motion media query at runtime, requests demand-render frames after scroll/resize, and continues only until chapter reveal interpolation settles. Nonessential rotation and pointer response stop under reduced motion.
+- Scene and environment resources are disposed on unmount.
+- scripts/test-scroll-state.mjs covers the chapter registry and external-store behavior.
+- scripts/verify.mjs uses Playwright-managed Chromium (or an explicit executable-path override) and does not contain a workstation-specific browser path.
+- .github/workflows/ci.yml runs audit, test, build, browser, responsive and axe checks and uploads screenshots. It deliberately does not deploy.
+
+At the time of this documentation update, the content audit and unit tests pass locally. The package registry was unavailable in the authoring environment, so the Vite build and browser tests await the first GitHub Actions run. Visual screenshot review and physical-device performance testing remain open.

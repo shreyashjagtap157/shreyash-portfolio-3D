@@ -1,85 +1,192 @@
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
+import { preview } from 'vite';
+import { mkdir, mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
+const baseURL = process.env.PORTFOLIO_PREVIEW_URL || 'http://127.0.0.1:4173';
+const screenshotDirectory = process.env.PORTFOLIO_SCREENSHOT_DIR || await mkdtemp(join(tmpdir(), 'portfolio-3d-'));
 const widths = [360, 768, 1280, 1920];
-const EXE = 'C:\\Users\\siddh\\AppData\\Local\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe';
+const failures = [];
+const warnings = [];
+let server;
+let browser;
 
-(async () => {
-  const browser = await chromium.launch({ headless: true, executablePath: EXE });
-  const context = await browser.newContext();
+function fail(message) {
+  failures.push(message);
+  console.error('FAIL: ' + message);
+}
+
+async function waitForPreview() {
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(baseURL);
+      const ready = response.ok;
+      await response.body?.cancel().catch(() => {});
+      if (ready) return;
+    } catch {
+      // Wait for Vite preview to bind its port.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error('Timed out waiting for ' + baseURL);
+}
+
+async function checkChapter(page, id, label) {
+  await page.evaluate((sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (!element) throw new Error('Missing section #' + sectionId);
+    const target = Math.min(
+      document.documentElement.scrollHeight - window.innerHeight,
+      element.getBoundingClientRect().top + window.scrollY + 80
+    );
+    window.scrollTo({ top: Math.max(0, target), behavior: 'auto' });
+  }, id);
+  await page.waitForFunction(
+    (expected) => document.querySelector('.stage')?.textContent.includes(expected),
+    label,
+    { timeout: 5000 }
+  );
+}
+
+try {
+  await mkdir(screenshotDirectory, { recursive: true });
+  if (process.env.PORTFOLIO_PREVIEW_URL) {
+    await waitForPreview();
+  } else {
+    server = await preview({ preview: { host: '127.0.0.1', port: 4173, strictPort: true } });
+    await waitForPreview();
+  }
+
+  const launchOptions = {
+    headless: true,
+    args: process.env.CI
+      ? ['--no-sandbox', '--disable-dev-shm-usage', '--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+      : [],
+  };
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) {
+    launchOptions.executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  }
+  browser = await chromium.launch(launchOptions);
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
-  const errors = [];
-  page.on('console', (msg) => {
-    if (msg.type() === 'error' || msg.type() === 'warning') {
-      errors.push(`${msg.type().toUpperCase()}: ${msg.text()}`);
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(message.text())) warnings.push(message.text());
+      else fail('Browser console: ' + message.text());
     }
   });
-  page.on('pageerror', (e) => errors.push(`PAGE ERROR: ${e.message}`));
+  page.on('pageerror', (error) => fail('Uncaught browser error: ' + error.message));
 
-  await page.goto('http://localhost:4173', { waitUntil: 'networkidle' });
+  const response = await page.goto(baseURL, { waitUntil: 'load', timeout: 30000 });
+  if (!response?.ok()) fail('Preview returned HTTP ' + (response?.status() || 'no response'));
   await page.waitForSelector('h1', { timeout: 30000 });
+  await page.waitForTimeout(3300);
 
-  // Hero text present (WebGL may or may not render)
-  const heroName = await page.locator('h1').textContent();
-  console.log('HERO NAME:', heroName.trim().replace(/\s+/g, ' '));
+  const name = (await page.locator('h1').textContent())?.trim();
+  if (!name) fail('Hero heading is empty');
+  else console.log('HERO: ' + name);
 
-  // Theme switch + persistence
-  await page.locator('.theme-switch__btn').first().click();
-  await page.waitForTimeout(300);
-  let theme = await page.evaluate(() => document.documentElement.dataset.theme);
-  console.log('THEME AFTER CLICK:', theme);
-  await page.reload({ waitUntil: 'networkidle' });
-  theme = await page.evaluate(() => document.documentElement.dataset.theme);
-  console.log('THEME AFTER RELOAD:', theme);
+  await page.locator('.theme-switch__btn').nth(1).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'orbital');
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'orbital');
+  console.log('THEME: selection and persistence passed');
 
-  // Skip link focus
   await page.keyboard.press('Tab');
-  const skipFocused = await page.locator('.skip-link:focus').count();
-  console.log('SKIP LINK FOCUSED ON FIRST TAB:', skipFocused > 0);
+  if (await page.locator('.skip-link:focus').count() !== 1) fail('Skip link is not the first keyboard stop');
 
-  // Screenshots at all widths
-  for (const w of widths) {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.screenshot({ path: `docs/screenshots/w${w}.png`, fullPage: true });
-    console.log(`screenshot w${w} saved`);
+  const chapters = [
+    ['top', 'Seed'],
+    ['about', 'Principles'],
+    ['work', 'Projects'],
+    ['experience', 'Path'],
+    ['stack', 'Capabilities'],
+    ['contact', 'Contact'],
+  ];
+  for (const chapter of chapters) {
+    await checkChapter(page, chapter[0], chapter[1]);
+    console.log('CHAPTER: ' + chapter[0] + ' -> ' + chapter[1]);
   }
 
-  // Layout overflow check: compare document scroll width to viewport
-  const overflow = await page.evaluate(() => {
-    const vw = window.innerWidth;
-    const sw = document.documentElement.scrollWidth;
-    return { vw, sw, overflows: sw > vw + 2 };
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const stage = document.querySelector('.stage');
+      const toggle = document.querySelector('.nav__toggle');
+      const canvas = document.querySelector('.global-scene canvas');
+      let webgl = false;
+      try { webgl = Boolean(canvas && (canvas.getContext('webgl2') || canvas.getContext('webgl'))); } catch {}
+      return {
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth,
+        stageDisplay: stage ? getComputedStyle(stage).display : 'missing',
+        menuDisplay: toggle ? getComputedStyle(toggle).display : 'missing',
+        canvasCount: document.querySelectorAll('.global-scene canvas').length,
+        webgl,
+      };
+    });
+    if (layout.documentWidth > width + 2 || layout.bodyWidth > width + 2) fail('Horizontal overflow at ' + width + 'px: ' + JSON.stringify(layout));
+    if (width <= 600 && layout.stageDisplay !== 'none') fail('Stage indicator should be hidden at ' + width + 'px');
+    if (width > 600 && layout.stageDisplay === 'none') fail('Stage indicator should be visible at ' + width + 'px');
+    if (layout.menuDisplay !== (width <= 860 ? 'block' : 'none')) fail('Navigation breakpoint mismatch at ' + width + 'px');
+    if (layout.canvasCount !== 1 || !layout.webgl) fail('WebGL did not initialize at ' + width + 'px: ' + JSON.stringify(layout));
+    await page.screenshot({ path: join(screenshotDirectory, 'w' + width + '.png'), fullPage: true });
+    console.log('VIEWPORT ' + width + 'px: ' + JSON.stringify(layout));
+  }
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  const menu = page.locator('.nav__toggle');
+  await menu.click();
+  if (await menu.getAttribute('aria-expanded') !== 'true') fail('Mobile navigation did not open');
+  if (!(await page.locator('#nav-links').isVisible())) fail('Mobile navigation panel is not visible');
+  await page.locator('#nav-links a[href="#about"]').click();
+  if (await menu.getAttribute('aria-expanded') !== 'false') fail('Mobile navigation did not close after selecting a section');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await checkChapter(page, 'top', 'Seed');
+  await checkChapter(page, 'contact', 'Contact');
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: join(screenshotDirectory, 'reduced-motion-contact.png') });
+
+  const fallbackContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await fallbackContext.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (['webgl', 'webgl2', 'experimental-webgl'].includes(String(type).toLowerCase())) return null;
+      return original.call(this, type, ...args);
+    };
   });
-  console.log('LAYOUT OVERFLOW CHECK:', overflow);
+  const fallbackPage = await fallbackContext.newPage();
+  await fallbackPage.goto(baseURL, { waitUntil: 'load', timeout: 30000 });
+  await fallbackPage.waitForSelector('h1', { timeout: 30000 });
+  const sections = await fallbackPage.locator('main section').count();
+  if (sections < 6) fail('WebGL fallback left only ' + sections + ' content sections');
+  await fallbackContext.close();
 
-  // Nav links exist
-  const links = await page.locator('nav a').count();
-  console.log('NAV LINKS:', links);
-
-  // External links open in new tab
-  const ext = await page.locator('a[target="_blank"]').count();
-  console.log('EXTERNAL LINKS (target=_blank):', ext);
-
-  // Console errors
-  console.log('CONSOLE ERRORS/WARNINGS:', errors.length);
-  errors.forEach((e) => console.log(' ', e));
-
-  // Accessibility audit with axe-core
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
-  const violations = results.violations;
-  const critical = violations.filter((v) => v.impact === 'critical');
-  const serious = violations.filter((v) => v.impact === 'serious');
-  console.log(`AXE VIOLATIONS: total=${violations.length} critical=${critical.length} serious=${serious.length}`);
-  for (const v of violations) {
-    console.log(`  [${v.impact}] ${v.id} — ${v.description} (${v.nodes.length} node(s))`);
-    for (const n of v.nodes.slice(0, 3)) {
-      console.log('      ', n.html.slice(0, 120));
+  for (const pair of [['mobile', 360], ['desktop', 1280]]) {
+    await page.setViewportSize({ width: pair[1], height: 900 });
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    console.log('AXE ' + pair[0] + ': ' + result.violations.length + ' violation(s)');
+    for (const violation of result.violations) {
+      console.log('  [' + violation.impact + '] ' + violation.id + ': ' + violation.help);
+      if (['critical', 'serious'].includes(violation.impact)) fail('Axe ' + pair[0] + ': ' + violation.id);
     }
   }
 
+  console.log('BROWSER WARNINGS: ' + warnings.length);
+  warnings.forEach((warning) => console.log('  ' + warning));
+  console.log('VERIFICATION RESULT: ' + (failures.length ? 'FAILED' : 'PASSED') + ' (' + failures.length + ' failure(s))');
   await context.close();
-  await browser.close();
-  process.exit(critical.length || serious.length || errors.length ? 1 : 0);
-})();
+} catch (error) {
+  fail(error.stack || error.message);
+} finally {
+  if (browser) await browser.close().catch(() => {});
+  if (server?.httpServer) await new Promise((resolve) => server.httpServer.close(() => resolve()));
+}
+if (failures.length) process.exit(1);

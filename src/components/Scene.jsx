@@ -1,81 +1,138 @@
 // "Lattice" scene (see docs/SCENE_SPEC.md). Procedural geometry only: no external models or textures.
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { PORTFOLIO_CHAPTERS } from '../chapters.js';
 import { scrollState } from '../scrollState.js';
 
-const reduceMotion =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const CHAPTERS = 6;
+const CHAPTERS = PORTFOLIO_CHAPTERS.length;
 const PER_CHAPTER = 8;
 const NODE_COUNT = CHAPTERS * PER_CHAPTER;
 
 // Deterministic pseudo-random generator, so the lattice is identical on every visit.
 function mulberry32(seed) {
   return function () {
-    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-// Nodes sit on a loose shell. Node i belongs to chapter floor(i / 8) and links to its two nearest earlier nodes.
+// Nodes sit on a loose shell. The first node anchors to the crystal; every later node
+// connects to its two nearest earlier nodes, keeping the generated structure connected.
 function buildLattice() {
   const rnd = mulberry32(20261209);
   const nodes = [];
   for (let i = 0; i < NODE_COUNT; i++) {
     const u = rnd() * 2 - 1;
-    const t = rnd() * Math.PI * 2;
-    const r = 1.6 + rnd() * 0.9;
-    const s = Math.sqrt(1 - u * u);
-    nodes.push(new THREE.Vector3(r * s * Math.cos(t), r * u * 0.8, r * s * Math.sin(t)));
+    const angle = rnd() * Math.PI * 2;
+    const radius = 1.6 + rnd() * 0.9;
+    const horizontal = Math.sqrt(1 - u * u);
+    nodes.push(new THREE.Vector3(
+      radius * horizontal * Math.cos(angle),
+      radius * u * 0.8,
+      radius * horizontal * Math.sin(angle)
+    ));
   }
+
   const edgesByChapter = Array.from({ length: CHAPTERS }, () => []);
+  edgesByChapter[0].push(new THREE.Vector3(0, 0, 0), nodes[0]);
+
   for (let i = 1; i < NODE_COUNT; i++) {
     const chapter = Math.floor(i / PER_CHAPTER);
     const nearest = nodes
       .slice(0, i)
-      .map((n, j) => ({ j, d: n.distanceToSquared(nodes[i]) }))
-      .sort((a, b) => a.d - b.d)
+      .map((node, index) => ({ index, distance: node.distanceToSquared(nodes[i]) }))
+      .sort((a, b) => a.distance - b.distance)
       .slice(0, 2);
-    nearest.forEach((c) => edgesByChapter[chapter].push(nodes[c.j], nodes[i]));
+    nearest.forEach(({ index }) => edgesByChapter[chapter].push(nodes[index], nodes[i]));
   }
+
   return { nodes, edgesByChapter };
 }
 
-// Smoothly eases a number toward a target, frame by frame.
-const ease = (v, target, k) => v + (target - v) * k;
+function usePrefersReducedMotion() {
+  const [reducedMotion, setReducedMotion] = useState(() => (
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ));
 
-function StudioEnvironment() {
-  const { gl, scene } = useThree();
   useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = (event) => setReducedMotion(event.matches);
+    setReducedMotion(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  return reducedMotion;
+}
+
+function ScrollInvalidator({ reducedMotion }) {
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    const requestFrame = () => invalidate();
+    window.addEventListener('scroll', requestFrame, { passive: true });
+    window.addEventListener('resize', requestFrame, { passive: true });
+    invalidate();
     return () => {
-      scene.environment = null;
-      env.dispose();
-      pmrem.dispose();
+      window.removeEventListener('scroll', requestFrame);
+      window.removeEventListener('resize', requestFrame);
     };
-  }, [gl, scene]);
+  }, [invalidate, reducedMotion]);
+
   return null;
 }
 
-function Crystal({ theme }) {
+function StudioEnvironment() {
+  const { gl, scene } = useThree();
+
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const environment = pmrem.fromScene(room, 0.04).texture;
+    scene.environment = environment;
+
+    return () => {
+      scene.environment = null;
+      environment.dispose();
+      room.traverse((object) => {
+        object.geometry?.dispose();
+        if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
+        else object.material?.dispose();
+      });
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+
+  return null;
+}
+
+function Crystal({ theme, reducedMotion }) {
   const ref = useRef();
+
   useFrame((_, delta) => {
-    if (reduceMotion) return;
+    if (reducedMotion) return;
     ref.current.rotation.x += delta * 0.1;
     ref.current.rotation.y += delta * 0.1;
   });
+
   return (
     <group>
       <mesh ref={ref}>
         <icosahedronGeometry args={[0.9, 0]} />
-        <meshPhysicalMaterial color="#0b0a1a" metalness={0.4} roughness={0.18} clearcoat={1} flatShading emissive={theme.accent} emissiveIntensity={0.35} />
+        <meshPhysicalMaterial
+          color="#0b0a1a"
+          metalness={0.4}
+          roughness={0.18}
+          clearcoat={1}
+          flatShading
+          emissive={theme.accent}
+          emissiveIntensity={0.35}
+        />
       </mesh>
       <mesh>
         <sphereGeometry args={[1.35, 32, 32]} />
@@ -85,48 +142,67 @@ function Crystal({ theme }) {
   );
 }
 
-function Lattice({ theme }) {
+function Lattice({ theme, reducedMotion }) {
   const { nodes, edgesByChapter } = useMemo(buildLattice, []);
   const nodeRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const level = useRef(new Array(CHAPTERS).fill(0));
+  const invalidate = useThree((state) => state.invalidate);
 
   const edgeMaterials = useMemo(
-    () => Array.from({ length: CHAPTERS }, () => new THREE.LineBasicMaterial({ color: theme.accent, transparent: true, opacity: 0, depthWrite: false })),
+    () => Array.from({ length: CHAPTERS }, () => new THREE.LineBasicMaterial({
+      color: theme.accent,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })),
     []
   );
   const edgeGeometries = useMemo(
-    () => edgesByChapter.map((pts) => new THREE.BufferGeometry().setFromPoints(pts)),
+    () => edgesByChapter.map((points) => new THREE.BufferGeometry().setFromPoints(points)),
     [edgesByChapter]
   );
 
   useEffect(() => {
-    edgeMaterials.forEach((m) => m.color.set(theme.accent));
-    const m = nodeRef.current;
-    const a = new THREE.Color(theme.accent);
-    const b = new THREE.Color(theme.accent2);
-    for (let i = 0; i < NODE_COUNT; i++) m.setColorAt(i, i % 2 ? a : b);
-    m.instanceColor.needsUpdate = true;
-  }, [theme, edgeMaterials]);
+    edgeMaterials.forEach((material) => material.color.set(theme.accent));
+    const mesh = nodeRef.current;
+    if (mesh) {
+      const primary = new THREE.Color(theme.accent);
+      const secondary = new THREE.Color(theme.accent2);
+      for (let i = 0; i < NODE_COUNT; i++) mesh.setColorAt(i, i % 2 ? primary : secondary);
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+    invalidate();
+  }, [theme, edgeMaterials, invalidate]);
 
   useEffect(() => () => {
-    edgeMaterials.forEach((m) => m.dispose());
-    edgeGeometries.forEach((g) => g.dispose());
+    edgeMaterials.forEach((material) => material.dispose());
+    edgeGeometries.forEach((geometry) => geometry.dispose());
   }, [edgeMaterials, edgeGeometries]);
 
-  useFrame(() => {
-    const lv = level.current;
-    for (let c = 0; c < CHAPTERS; c++) lv[c] = ease(lv[c], scrollState.chapter >= c ? 1 : 0, 0.05);
-    const m = nodeRef.current;
-    for (let i = 0; i < NODE_COUNT; i++) {
-      const s = Math.max(0.0001, lv[Math.floor(i / PER_CHAPTER)]);
-      dummy.position.copy(nodes[i]);
-      dummy.scale.setScalar(s * 0.09);
-      dummy.updateMatrix();
-      m.setMatrixAt(i, dummy.matrix);
+  useFrame((_, delta) => {
+    let hasPendingReveal = false;
+    for (let chapter = 0; chapter < CHAPTERS; chapter++) {
+      const target = scrollState.chapter >= chapter ? 1 : 0;
+      level.current[chapter] = THREE.MathUtils.damp(level.current[chapter], target, 6, delta);
+      if (Math.abs(level.current[chapter] - target) > 0.001) hasPendingReveal = true;
     }
-    m.instanceMatrix.needsUpdate = true;
-    edgeMaterials.forEach((mat, c) => { mat.opacity = 0.6 * lv[c]; });
+
+    const mesh = nodeRef.current;
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const chapter = Math.floor(i / PER_CHAPTER);
+      dummy.position.copy(nodes[i]);
+      dummy.scale.setScalar(Math.max(0.0001, level.current[chapter] * 0.09));
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    edgeMaterials.forEach((material, chapter) => {
+      material.opacity = 0.6 * level.current[chapter];
+    });
+
+    // Demand rendering needs another frame while the chapter reveal is still easing.
+    if (reducedMotion && hasPendingReveal) invalidate();
   });
 
   return (
@@ -135,8 +211,8 @@ function Lattice({ theme }) {
         <icosahedronGeometry args={[1, 1]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
-      {edgeGeometries.map((g, c) => (
-        <lineSegments key={c} geometry={g} material={edgeMaterials[c]} />
+      {edgeGeometries.map((geometry, chapter) => (
+        <lineSegments key={chapter} geometry={geometry} material={edgeMaterials[chapter]} />
       ))}
     </group>
   );
@@ -144,11 +220,14 @@ function Lattice({ theme }) {
 
 function Dust({ theme }) {
   const geometry = useMemo(() => {
-    const rnd = mulberry32(7);
-    const pos = new Float32Array(300 * 3);
-    for (let i = 0; i < pos.length; i++) pos[i] = (rnd() - 0.5) * 16;
-    return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const random = mulberry32(7);
+    const positions = new Float32Array(300 * 3);
+    for (let i = 0; i < positions.length; i++) positions[i] = (random() - 0.5) * 16;
+    return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(positions, 3));
   }, []);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   return (
     <points geometry={geometry}>
       <pointsMaterial color={theme.accent} size={0.02} transparent opacity={0.5} depthWrite={false} />
@@ -156,23 +235,39 @@ function Dust({ theme }) {
   );
 }
 
-// Stage group: placed right on wide screens, below the text on narrow ones. Pointer and scroll add gentle motion.
-function Stage({ children }) {
+// Keep the procedural object in a text-safe area on desktop and scale it down on narrow screens.
+function Stage({ children, reducedMotion }) {
   const outer = useRef();
   const inner = useRef();
   const yaw = useRef(0);
-  useFrame((state, delta) => {
-    const wide = window.innerWidth > 900;
-    const o = outer.current;
-    o.position.x = ease(o.position.x, wide ? 2.3 : 0, 0.08);
-    o.position.y = ease(o.position.y, wide ? 0 : -1.4, 0.08);
-    if (reduceMotion) return;
+
+  useFrame((_, delta) => {
+    const width = window.innerWidth;
+    const layout = width >= 1200
+      ? { x: 1.55, y: 0, scale: 0.78 }
+      : width >= 768
+        ? { x: 0, y: -0.75, scale: 0.62 }
+        : { x: 0, y: -1, scale: 0.42 };
+
+    const group = outer.current;
+    if (reducedMotion) {
+      group.position.set(layout.x, layout.y, 0);
+      group.scale.setScalar(layout.scale);
+      inner.current.rotation.set(0, 0, 0);
+      return;
+    }
+
+    group.position.x = THREE.MathUtils.damp(group.position.x, layout.x, 5, delta);
+    group.position.y = THREE.MathUtils.damp(group.position.y, layout.y, 5, delta);
+    group.scale.setScalar(THREE.MathUtils.damp(group.scale.x, layout.scale, 5, delta));
+
     yaw.current += delta * 0.08;
-    const g = inner.current;
-    g.rotation.y = ease(g.rotation.y, state.pointer.x * 0.4 + yaw.current, 0.05);
-    g.rotation.x = ease(g.rotation.x, -state.pointer.y * 0.25, 0.05);
-    g.rotation.z = ease(g.rotation.z, scrollState.p * 0.15, 0.05);
+    const stage = inner.current;
+    stage.rotation.y = THREE.MathUtils.damp(stage.rotation.y, scrollState.pointerX * 0.28 + yaw.current, 4, delta);
+    stage.rotation.x = THREE.MathUtils.damp(stage.rotation.x, -scrollState.pointerY * 0.16, 4, delta);
+    stage.rotation.z = THREE.MathUtils.damp(stage.rotation.z, scrollState.p * 0.15, 4, delta);
   });
+
   return (
     <group ref={outer}>
       <group ref={inner}>{children}</group>
@@ -181,23 +276,26 @@ function Stage({ children }) {
 }
 
 export default function Scene({ theme }) {
+  const reducedMotion = usePrefersReducedMotion();
+
   return (
     <Canvas
       camera={{ position: [0, 0, 7.5], fov: 40 }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
-      frameloop={reduceMotion ? 'demand' : 'always'}
+      frameloop={reducedMotion ? 'demand' : 'always'}
       style={{ position: 'fixed', inset: 0 }}
     >
+      <ScrollInvalidator reducedMotion={reducedMotion} />
       <StudioEnvironment />
       <fog attach="fog" args={[theme.bg, 6, 18]} />
       <ambientLight intensity={0.15} />
       <directionalLight position={[3, 4, 5]} intensity={1.2} />
       <pointLight position={[-3, -2, 3]} color={theme.accent} intensity={14} />
       <Suspense fallback={null}>
-        <Stage>
-          <Crystal theme={theme} />
-          <Lattice theme={theme} />
+        <Stage reducedMotion={reducedMotion}>
+          <Crystal theme={theme} reducedMotion={reducedMotion} />
+          <Lattice theme={theme} reducedMotion={reducedMotion} />
         </Stage>
         <Dust theme={theme} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.6, 0]}>

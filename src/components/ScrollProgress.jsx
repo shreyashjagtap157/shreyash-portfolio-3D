@@ -1,38 +1,67 @@
 import { useEffect, useRef } from 'react';
-import { scrollState } from '../scrollState.js';
+import { PORTFOLIO_CHAPTERS } from '../chapters.js';
+import { updatePointerState, updateScrollState } from '../scrollState.js';
 
-// Order must match the chapters in Scene.jsx and STAGES in StageIndicator.jsx.
-export const CHAPTER_IDS = ['top', 'about', 'work', 'experience', 'stack', 'contact'];
+const CHAPTER_IDS = PORTFOLIO_CHAPTERS.map(({ id }) => id);
 
 export default function ScrollProgress() {
   const bar = useRef(null);
+
   useEffect(() => {
     let offsets = [];
+    let measureFrame = 0;
+
     const measure = () => {
       offsets = CHAPTER_IDS.map((id) => {
-        const el = document.getElementById(id);
-        return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+        const element = document.getElementById(id);
+        return element ? element.getBoundingClientRect().top + window.scrollY : 0;
       });
     };
-    const onScroll = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      const p = h > 0 ? window.scrollY / h : 0;
-      scrollState.p = p;
-      bar.current.style.transform = `scaleX(${p})`;
+
+    const update = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      if (bar.current) bar.current.style.transform = `scaleX(${progress})`;
+
       const probe = window.scrollY + window.innerHeight * 0.5;
-      let c = 0;
-      offsets.forEach((o, i) => { if (probe >= o) c = i; });
-      scrollState.chapter = c;
+      let chapter = 0;
+      offsets.forEach((offset, index) => {
+        if (probe >= offset) chapter = index;
+      });
+
+      updateScrollState(progress, chapter);
     };
-    const onResize = () => { measure(); onScroll(); };
+
+    const updateAfterLayout = () => {
+      cancelAnimationFrame(measureFrame);
+      measureFrame = requestAnimationFrame(() => {
+        measure();
+        update();
+      });
+    };
+
+    const onPointerMove = (event) => {
+      // The canvas intentionally ignores pointer events so native links and touch scrolling work.
+      // Track the window pointer instead, then let the scene apply a subtle parallax response.
+      const x = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const y = 1 - (event.clientY / Math.max(window.innerHeight, 1)) * 2;
+      updatePointerState(x, y);
+    };
+
     measure();
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', updateAfterLayout, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.fonts?.ready.then(updateAfterLayout).catch(() => {});
+
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      cancelAnimationFrame(measureFrame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', updateAfterLayout);
+      window.removeEventListener('pointermove', onPointerMove);
     };
   }, []);
+
   return <div className="progress" aria-hidden="true"><span ref={bar} /></div>;
 }

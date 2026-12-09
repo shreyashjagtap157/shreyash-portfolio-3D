@@ -99,3 +99,26 @@ No drag, no zoom, no hijacked scroll. The canvas is `pointer-events: none`, so t
 - No bloom or film grain: glow is approximated with emissive materials, so the result will be flatter than the reference stills.
 - Not photoreal. This is a stylised procedural scene. It will not match Hatom's production art.
 - Visual quality is unverified until the test plan is run.
+
+
+---
+
+## 10. Runtime and verification refinements (v2.1 engineering update)
+
+- src/chapters.js is the single source of truth for section IDs and stage labels.
+- src/scrollState.js keeps frame-critical scroll/pointer values mutable and notifies React subscribers only when the active chapter changes. StageIndicator consumes it via useSyncExternalStore, avoiding interval polling.
+- ScrollProgress remeasures chapter offsets after resize and font readiness, publishes pointer coordinates, and updates chapter state through the shared store.
+- The scene observes prefers-reduced-motion at runtime. Demand rendering is invalidated on scroll/resize; the lattice requests follow-up frames until chapter reveal interpolation settles. Continuous yaw, pointer tilt, roll, and crystal spin stop while reduced motion is active.
+- Stage placement is responsive: wide, medium, and narrow viewport profiles have separate offsets and scale. Reduced-motion mode applies those positions without interpolation.
+- PMREM/environment resources, room-scene geometries/materials, dust geometry, lattice geometries and edge materials are disposed during teardown.
+- The first node anchors to the crystal core; the completed graph has 94 line segments.
+
+### Automated verification
+
+- npm test: chapter registry, unique IDs, progress-only updates, subscriber notification/unsubscription, and pointer-state tests.
+- npm run audit: public-content/privacy guard, also invoked by the build's prebuild hook.
+- npm run build: Vite production build.
+- npm run verify: Playwright Chromium preview checks theme persistence, skip link, six chapter labels, four viewport widths, overflow, mobile navigation, reduced-motion chapter progression, WebGL fallback and axe-core audits on mobile and desktop.
+- .github/workflows/ci.yml: runs install, audit, unit tests, build, browser verification, and uploads screenshot evidence. It contains no deployment step.
+
+Automated checks do not replace visual review or real-device frame-time, memory, and thermal measurements.

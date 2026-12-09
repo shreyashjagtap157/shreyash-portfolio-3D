@@ -9,7 +9,9 @@
     "prebuild": "node scripts/audit-content.mjs",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy:cloudflare": "npm run build && cf deploy ./dist"
+    "deploy:cloudflare": "npm run build && cf deploy ./dist",
+    "verify": "node scripts/verify.mjs",
+    "test": "node scripts/test-scroll-state.mjs"
   },
   "dependencies": {
     "@react-three/drei": "9.114.0",
