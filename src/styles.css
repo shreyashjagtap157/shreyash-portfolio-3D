@@ -243,4 +243,11 @@ main > section, .ticker { background: transparent; }
 /* ---- v2.0: stage indicator ---- */
 .stage { position: fixed; left: clamp(20px, 4vw, 48px); bottom: 24px; z-index: 60; font-family: var(--font-mono); font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
 .stage span { color: var(--accent); }
-@media (max-width: 600px) { .stage { display: none; } }
+@media (max-width: 600px) {
+  .stage { display: none; }
+  .hero__cta { flex-wrap: nowrap; gap: 6px; width: 100%; }
+  .hero__cta .btn { padding: 10px 12px; font-size: 13px; white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .hero__cta .btn { padding: 9px 9px; font-size: 12px; }
+}

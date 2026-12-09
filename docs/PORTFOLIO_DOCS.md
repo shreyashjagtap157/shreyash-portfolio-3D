@@ -578,3 +578,15 @@ The viewport profiles were tuned after direct review of CI screenshots:
 - CI retains screenshot evidence at 360 px, 768 px and 1280 px in addition to automated layout assertions at 1920 px.
 
 No portfolio facts or project maturity labels were changed.
+
+
+---
+
+## 24. Mobile hero CTA layout (v2.2.3)
+
+- The three hero actions remain visible on a single row at 360 px using compact mobile-only sizing.
+- At 380 px and below, padding and type size reduce slightly to maintain the same row.
+- The mobile crystal is moved lower and scaled to 0.20, clearing the CTA controls and lower scroll cue.
+- CI now asserts that the three CTA buttons occupy one row at 360 px.
+
+All desktop and tablet actions retain their existing styles.

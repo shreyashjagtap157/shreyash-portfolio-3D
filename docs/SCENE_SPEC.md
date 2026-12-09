@@ -160,3 +160,15 @@ The visual scene remains procedural and lazy-loaded. Real-device frame-time, GPU
 - CI screenshot captures include 360 px, 768 px and 1280 px representative widths.
 
 The responsive layout is checked by document-width assertions and visual screenshot review. Real-device visual acceptance remains required.
+
+
+---
+
+## 14. Mobile hero action spacing (v2.2.3)
+
+- On screens up to 600 px, hero CTA controls use compact typography, narrower horizontal padding and a 6 px gap, keeping all three actions on one row at 360 px.
+- At 380 px and below, the button padding and font size reduce slightly more.
+- The 3D stage on mobile is shifted further down and scaled to 0.20 so the crystal clears the CTA row and hero scroll cue.
+- Browser verification asserts that all three hero CTA buttons share a single row at 360 px.
+
+The layout remains responsive and keyboard-operable; no actions were removed or hidden.
