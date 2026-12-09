@@ -228,3 +228,8 @@ img, svg { display: block; max-width: 100%; }
 .hero { background: transparent; }
 main > section, .ticker { background: transparent; }
 .ticker { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+
+/* ---- v2.0: stage indicator ---- */
+.stage { position: fixed; left: clamp(20px, 4vw, 48px); bottom: 24px; z-index: 60; font-family: var(--font-mono); font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.stage span { color: var(--accent); }
+@media (max-width: 600px) { .stage { display: none; } }

@@ -497,3 +497,26 @@ Notes:
 - Dev server: `npm run dev` serves only at `http://localhost:5173` (strict port, localhost only). The deployed build is separate.
 
 Not verified in a browser on this machine.
+
+---
+
+## 18. Reference material
+
+`docs/reference/hatom-portfolio-agent-reference/` contains a private design study of the Hatom website: visual and motion notes, an agent handoff, source attribution, and a source-linked gallery.
+
+- It is reference only. It is not part of the site build and is not imported by any code.
+- It holds no third-party image, model or other asset bytes. The gallery loads images from their original hosts only when opened online.
+- Before using anything from it, read `NOTICE.txt` and `SOURCES_AND_ATTRIBUTION.md`.
+- Its handoff's implementation tasks are not started. They need your explicit authorization.
+
+---
+
+## 19. Scene v2.0 (supersedes section 17)
+
+The sample-model scene in section 17 has been removed. `docs/SCENE_SPEC.md` is the design record for the replacement.
+
+- Scene: a faceted crystal seed that grows into a lattice of nodes and edges, one layer of eight nodes per chapter (`src/components/Scene.jsx`).
+- Stage indicator: fixed bottom-left label showing Phase 01 to 06 with the chapter name (`StageIndicator.jsx`). Hidden on screens under 600 px.
+- Assets: none. Everything is generated in code. `public/models/` is deleted.
+- Post-processing: none.
+- Visual quality is unverified. The test plan in the spec has not been run.

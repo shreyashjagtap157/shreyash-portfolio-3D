@@ -1,0 +1,15 @@
+HATOM REFERENCE PACK — PRIVATE DESIGN STUDY
+
+This archive contains original research notes, an agent handoff, source attribution,
+a source-linked gallery, and an optional script for retrieving public reference
+images from their publishers.
+
+No Hatom, Immersive Garden, Awwwards, Behance, or other third-party image bytes
+are embedded in this archive. The HTML gallery loads image previews from their
+original public hosts when opened with internet access.
+
+Third-party names, logos, image previews, project descriptions, models, textures,
+shaders, animation, and audio remain subject to their respective intellectual
+property rights and platform terms. Do not publish or redistribute third-party
+assets as portfolio content without permission. Do not represent reference images
+as original work or direct live-site screenshots.

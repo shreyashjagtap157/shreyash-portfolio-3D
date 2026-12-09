@@ -8,6 +8,7 @@ import SceneBoundary from './components/SceneBoundary.jsx';
 
 const Scene = lazy(() => import('./components/Scene.jsx'));
 import ScrollProgress from './components/ScrollProgress.jsx';
+import StageIndicator from './components/StageIndicator.jsx';
 import Cursor from './components/Cursor.jsx';
 import Ticker from './components/Ticker.jsx';
 import About from './components/About.jsx';
@@ -77,6 +78,7 @@ export default function App() {
         </SceneBoundary>
       </div>
       <ScrollProgress />
+      <StageIndicator />
       <Cursor />
       <Nav theme={theme} setTheme={setTheme} />
       <main id="main">

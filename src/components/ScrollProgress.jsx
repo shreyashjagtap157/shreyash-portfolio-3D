@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { scrollState } from '../scrollState.js';
 
-// Order must match the 3D scene's chapter models in Scene.jsx.
+// Order must match the chapters in Scene.jsx and STAGES in StageIndicator.jsx.
 export const CHAPTER_IDS = ['top', 'about', 'work', 'experience', 'stack', 'contact'];
 
 export default function ScrollProgress() {

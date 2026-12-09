@@ -1,0 +1,101 @@
+# Scene specification: "Lattice" (v2.0)
+
+Status: approved direction, implemented in v2.0. Not verified in a browser on the build machine.
+
+## 1. Design decision record
+
+| Question | Decision | Reason |
+|---|---|---|
+| Central metaphor | A faceted crystal seed that grows into a lattice of nodes and edges, one layer per chapter | Maps to engineering work: specification, structure, and verified connections between systems |
+| Borrowed from reference | Principles only: low-key atmosphere, one strong focal object, reflective ground, emissive accents, five-phase story, chapter copy beside a clear visual | Listed as principles in the reference handoff |
+| Deliberately different | No egg, griffin, planets, city, monolith, or any of Hatom's subject matter. Procedural geometry only, no third-party models, textures, or audio | Handoff requires an original identity and no copied assets |
+| Assets | None. All geometry is generated in code | Zero asset download, zero licence risk |
+| Post-processing | None. Glow comes from emissive materials and unlit node material. No bloom library | Avoids a new dependency; the handoff warns against indiscriminate bloom |
+| Scroll | Normal browser scroll. Scroll progress selects the chapter; nothing hijacks the scroll | Handoff: preserve scrolling, touch, history, and accessibility |
+
+## 2. Storyboard (six chapters, one per section)
+
+| Chapter | Section in view | Stage label | Lattice state | Copy beside it |
+|---|---|---|---|---|
+| 0 | `#top` (hero) | Phase 01 · Seed | Crystal core and first 8 nodes | Name, role, headline |
+| 1 | `#about` | Phase 02 · Principles | Nodes 9–16 and their edges appear | Bio, three principles |
+| 2 | `#work` | Phase 03 · Projects | Nodes 17–24 appear | Project cards |
+| 3 | `#experience` | Phase 04 · Path | Nodes 25–32 appear | Timeline |
+| 4 | `#stack` | Phase 05 · Capabilities | Nodes 33–40 appear | Capability panels |
+| 5 | `#contact` | Phase 06 · Contact | Nodes 41–48 appear; lattice fully formed | Contact links |
+
+Each chapter adds exactly one layer of eight nodes. Edges only link a node to its two nearest earlier nodes, so the structure grows outward and never reorders.
+
+## 3. Camera and motion state table
+
+| Parameter | Value | Behaviour |
+|---|---|---|
+| Camera | position (0, 0, 7.5), FOV 40 | Fixed; no camera moves |
+| Stage group position | x = +2.3, y = 0 on screens wider than 900 px; x = 0, y = −1.4 otherwise | Eases at 0.08 per frame |
+| Yaw | 0.08 rad/s, continuous | Off under reduced motion |
+| Roll | scroll progress × 0.15 rad, eased at 0.05 | Off under reduced motion (roll stays at 0) |
+| Pointer tilt | up to ±0.4 rad yaw, ±0.25 rad pitch, eased at 0.05 | Off under reduced motion |
+| Layer reveal | each layer eases to 1 or 0 at 0.05 per frame, following the active chapter | Still reveals under reduced motion (it is content-driven, not decorative); only the yaw, roll, tilt and spin are removed |
+| Crystal | slow spin on x and y, 0.1 rad/s | Off under reduced motion |
+| Dust | fixed points | Static |
+
+## 4. Materials
+
+| Object | Material | Settings |
+|---|---|---|
+| Crystal core | MeshPhysicalMaterial, flat shading | colour #0b0a1a, metalness 0.4, roughness 0.18, clearcoat 1, emissive = theme accent at 0.35 |
+| Aura | MeshBasicMaterial, transparent, depthWrite off | theme accent, opacity 0.08, scale 1.5 |
+| Nodes | MeshBasicMaterial (unlit), tone mapping off | alternating accent and accent2 per instance |
+| Edges | LineBasicMaterial, transparent, depthWrite off | theme accent, opacity 0.6 × layer level |
+| Ground | MeshStandardMaterial | colour = theme background, metalness 0.6, roughness 0.22 (reflects the environment map) |
+| Dust | PointsMaterial | theme accent, size 0.02, opacity 0.5 |
+
+## 5. Lighting and environment
+
+- Environment: `RoomEnvironment` converted to a PMREM map, used for ground reflections and crystal specular. Generated in code.
+- Ambient 0.15, directional key 1.2 from (3, 4, 5), point rim in theme accent 14 at (−3, −2, 3).
+- Fog: linear, colour = theme background, near 6, far 18. Gives depth haze and hides the ground's far edge.
+- Tone mapping: ACES Filmic, exposure 1.15.
+
+## 6. Interaction
+
+| Interaction | Behaviour | Keyboard / touch equivalent |
+|---|---|---|
+| Scroll | Selects chapter and shows the matching stage label | Same as normal scrolling |
+| Pointer | Stage tilts toward the pointer | Not needed: no content depends on it |
+| Stage label | Shows current phase, decorative, `aria-hidden` (headings carry the content) | n/a |
+| Theme switch | Recolours fog, ground, crystal, nodes, and edges | Existing keyboard-operable buttons |
+
+No drag, no zoom, no hijacked scroll. The canvas is `pointer-events: none`, so touch scrolling and text selection work everywhere.
+
+## 7. Reduced motion, low power, and fallback
+
+- Reduced motion: render loop `demand`; no yaw, roll, tilt, crystal spin. Layers still reveal with the chapter, so the visual story stays.
+- Low power: DPR capped at 1.75. Node count (48) and edge count (about 96) are small. No shadows, no post-processing.
+- WebGL unavailable or scene throws: `SceneBoundary` removes the canvas; all content remains readable on the page background.
+- Slow network: the scene needs no downloads, so the first paint does not wait for it. The scene chunk is lazy-loaded.
+
+## 7a. Asset budget and loading
+
+| Item | Budget | Actual |
+|---|---|---|
+| External models | 0 | 0 |
+| Textures | 0 | 0 |
+| Scene chunk (lazy) | under 300 KB gzipped beyond three.js | to be measured on build |
+| Fonts | Google Fonts, as before | unchanged |
+
+## 8. Test plan (to be run, not yet run)
+
+1. `npm run audit` and `npm run build` pass.
+2. `npm run dev` at http://localhost:5173: hero renders; scroll to each section; the stage label and layer count change in order.
+3. Theme switch: fog, ground, crystal, and edges recolour.
+4. Widths 360, 768, 1280, 1920: the stage group sits right on wide screens and below the text on narrow ones; text stays readable.
+5. Emulated reduced motion: no continuous motion.
+6. Disable WebGL in the browser: page content is complete.
+7. Measure frame time on a mid-range phone; record in `docs/PERF.md`.
+
+## 9. Limits
+
+- No bloom or film grain: glow is approximated with emissive materials, so the result will be flatter than the reference stills.
+- Not photoreal. This is a stylised procedural scene. It will not match Hatom's production art.
+- Visual quality is unverified until the test plan is run.
