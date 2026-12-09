@@ -38,11 +38,12 @@ async function checkChapter(page, id, label) {
   await page.evaluate((sectionId) => {
     const element = document.getElementById(sectionId);
     if (!element) throw new Error('Missing section #' + sectionId);
-    const target = Math.min(
-      document.documentElement.scrollHeight - window.innerHeight,
-      element.getBoundingClientRect().top + window.scrollY + 80
-    );
-    window.scrollTo({ top: Math.max(0, target), behavior: 'auto' });
+    const bounds = element.getBoundingClientRect();
+    const sectionTop = bounds.top + window.scrollY;
+    const sectionCenter = sectionTop + bounds.height / 2;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const target = Math.max(0, Math.min(maxScroll, sectionCenter - window.innerHeight / 2));
+    window.scrollTo({ top: target, behavior: 'auto' });
   }, id);
   await page.waitForFunction(
     (expected) => document.querySelector('.stage')?.textContent.includes(expected),
