@@ -590,3 +590,10 @@ No portfolio facts or project maturity labels were changed.
 - CI now asserts that the three CTA buttons occupy one row at 360 px.
 
 All desktop and tablet actions retain their existing styles.
+
+
+---
+
+## 25. Mobile scroll-cue clearance (v2.2.4)
+
+The 360 px screenshot review showed the final lattice nodes touching the lower hero scroll cue. The mobile stage Y position has been raised slightly; its scale remains 0.20 and all three CTA controls remain on one row.

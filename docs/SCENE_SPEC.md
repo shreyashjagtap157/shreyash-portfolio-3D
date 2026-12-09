@@ -172,3 +172,11 @@ The responsive layout is checked by document-width assertions and visual screens
 - Browser verification asserts that all three hero CTA buttons share a single row at 360 px.
 
 The layout remains responsive and keyboard-operable; no actions were removed or hidden.
+
+
+---
+
+## 15. Mobile scroll-cue clearance (v2.2.4)
+
+- The mobile stage is shifted slightly upward while remaining below the single-row hero CTA group. This creates a visible separation between the lower lattice nodes and the "India · Scroll" cue.
+- The 0.20 stage scale and compact mobile CTA sizing remain unchanged.
