@@ -17,6 +17,8 @@ jobs:
   validate:
     name: Build, browser and accessibility checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 20
     steps:
       - name: Check out source
@@ -69,3 +71,16 @@ jobs:
             package-lock.json
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Commit validated dependency lockfile on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && success()
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "Tracked lockfile already matches package.json."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: refresh lockfile for Vite 8 toolchain"
+          git push origin HEAD:main
