@@ -43,13 +43,34 @@ async function checkChapter(page, id, label) {
     const sectionCenter = sectionTop + bounds.height / 2;
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     const target = Math.max(0, Math.min(maxScroll, sectionCenter - window.innerHeight / 2));
+
+    // The site enables smooth scrolling globally. Disable it for deterministic browser assertions.
+    const root = document.documentElement;
+    const previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
     window.scrollTo({ top: target, behavior: 'auto' });
+    root.style.scrollBehavior = previousBehavior;
   }, id);
-  await page.waitForFunction(
-    (expected) => document.querySelector('.stage')?.textContent.includes(expected),
-    label,
-    { timeout: 5000 }
-  );
+
+  try {
+    await page.waitForFunction(
+      (expected) => document.querySelector('.stage')?.textContent.includes(expected),
+      label,
+      { timeout: 8000 }
+    );
+  } catch {
+    const state = await page.evaluate(() => ({
+      scrollY: Math.round(window.scrollY),
+      viewportHeight: window.innerHeight,
+      stage: document.querySelector('.stage')?.textContent.trim() ?? null,
+      sections: [...document.querySelectorAll('main section[id]')].map((section) => ({
+        id: section.id,
+        top: Math.round(section.getBoundingClientRect().top),
+        height: Math.round(section.getBoundingClientRect().height),
+      })),
+    }));
+    fail('Chapter ' + id + ' did not activate expected label "' + label + '": ' + JSON.stringify(state));
+  }
 }
 
 try {
