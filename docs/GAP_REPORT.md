@@ -205,3 +205,6 @@ Please review this gap report and confirm which items to implement before I proc
 
 
 - Strict-lockfile follow-up: CI was changed to use the tracked lockfile directly. The next Actions run must confirm `npm ci` without a preceding lockfile-generation step.
+
+
+- Strict-lockfile CI run `48301584558` confirmed the tracked dependency graph installs/builds cleanly but exposed an intermittent 5-second browser wait at the Experience chapter transition. The verifier now waits up to 8 seconds and records scroll position, active stage label and section geometry on failure; this is test diagnostics/timing hardening, not a production behavior change.

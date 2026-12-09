@@ -44,11 +44,25 @@ async function checkChapter(page, id, label) {
     window.scrollTo({ top: Math.max(0, Math.min(maxScroll, sectionCenter - window.innerHeight / 2)), behavior: 'auto' });
   }, id);
 
-  await page.waitForFunction(
-    (expected) => document.querySelector('.stage')?.textContent.includes(expected),
-    label,
-    { timeout: 5000 }
-  );
+  try {
+    await page.waitForFunction(
+      (expected) => document.querySelector('.stage')?.textContent.includes(expected),
+      label,
+      { timeout: 8000 }
+    );
+  } catch {
+    const state = await page.evaluate(() => ({
+      scrollY: Math.round(window.scrollY),
+      viewportHeight: window.innerHeight,
+      stage: document.querySelector('.stage')?.textContent.trim() ?? null,
+      chapters: [...document.querySelectorAll('main section[id]')].map((section) => ({
+        id: section.id,
+        top: Math.round(section.getBoundingClientRect().top + window.scrollY),
+        height: Math.round(section.getBoundingClientRect().height),
+      })),
+    }));
+    fail('Chapter ' + id + ' did not activate expected label "' + label + '": ' + JSON.stringify(state));
+  }
 }
 
 try {

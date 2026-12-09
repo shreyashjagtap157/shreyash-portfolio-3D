@@ -627,3 +627,10 @@ The Vite 8 lockfile was regenerated and verified by the successful CI run, then 
 - No `@react-three/drei` entry.
 
 The CI workflow has been changed to use the committed lockfile directly with `npm ci`; it no longer mutates the lockfile during validation. The next run verifies this strict reproducibility path.
+
+
+---
+
+## 28. Browser chapter-transition diagnostics
+
+The strict `npm ci` run passed install, audit, content audit, unit tests and production build but one Chromium run timed out waiting for the Experience stage label after the previous chapter passed. `scripts/verify.mjs` now allows 8 seconds for the chapter label and logs the active label, scroll position and all section offsets/heights if a transition does not settle. This improves diagnosis under variable CI rendering speed without changing the runtime chapter-selection algorithm.
