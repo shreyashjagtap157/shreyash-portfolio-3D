@@ -39,38 +39,16 @@ async function checkChapter(page, id, label) {
     const element = document.getElementById(sectionId);
     if (!element) throw new Error('Missing section #' + sectionId);
     const bounds = element.getBoundingClientRect();
-    const sectionTop = bounds.top + window.scrollY;
-    const sectionCenter = sectionTop + bounds.height / 2;
+    const sectionCenter = bounds.top + window.scrollY + bounds.height / 2;
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const target = Math.max(0, Math.min(maxScroll, sectionCenter - window.innerHeight / 2));
-
-    // The site enables smooth scrolling globally. Disable it for deterministic browser assertions.
-    const root = document.documentElement;
-    const previousBehavior = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo({ top: target, behavior: 'auto' });
-    root.style.scrollBehavior = previousBehavior;
+    window.scrollTo({ top: Math.max(0, Math.min(maxScroll, sectionCenter - window.innerHeight / 2)), behavior: 'auto' });
   }, id);
 
-  try {
-    await page.waitForFunction(
-      (expected) => document.querySelector('.stage')?.textContent.includes(expected),
-      label,
-      { timeout: 8000 }
-    );
-  } catch {
-    const state = await page.evaluate(() => ({
-      scrollY: Math.round(window.scrollY),
-      viewportHeight: window.innerHeight,
-      stage: document.querySelector('.stage')?.textContent.trim() ?? null,
-      sections: [...document.querySelectorAll('main section[id]')].map((section) => ({
-        id: section.id,
-        top: Math.round(section.getBoundingClientRect().top),
-        height: Math.round(section.getBoundingClientRect().height),
-      })),
-    }));
-    fail('Chapter ' + id + ' did not activate expected label "' + label + '": ' + JSON.stringify(state));
-  }
+  await page.waitForFunction(
+    (expected) => document.querySelector('.stage')?.textContent.includes(expected),
+    label,
+    { timeout: 5000 }
+  );
 }
 
 try {
@@ -106,7 +84,10 @@ try {
   const response = await page.goto(baseURL, { waitUntil: 'load', timeout: 30000 });
   if (!response?.ok()) fail('Preview returned HTTP ' + (response?.status() || 'no response'));
   await page.waitForSelector('h1', { timeout: 30000 });
+  // The real site uses smooth scrolling; disable it for exact chapter-boundary assertions.
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   await page.waitForTimeout(3300);
+  await page.screenshot({ path: join(screenshotDirectory, 'hero.png'), fullPage: false, timeout: 15000 });
 
   const name = (await page.locator('h1').textContent())?.trim();
   if (!name) fail('Hero heading is empty');
@@ -131,11 +112,9 @@ try {
   ];
   for (const chapter of chapters) {
     await checkChapter(page, chapter[0], chapter[1]);
-    await page.screenshot({
-      path: join(screenshotDirectory, 'chapter-' + chapter[0] + '.png'),
-      fullPage: false,
-      timeout: 15000,
-    });
+    if (chapter[0] === 'work') {
+      await page.screenshot({ path: join(screenshotDirectory, 'chapter-work.png'), fullPage: false, timeout: 15000 });
+    }
     console.log('CHAPTER: ' + chapter[0] + ' -> ' + chapter[1]);
   }
 
@@ -191,7 +170,9 @@ try {
     if (width > 600 && layout.stageDisplay === 'none') fail('Stage indicator should be visible at ' + width + 'px');
     if (layout.menuDisplay !== (width <= 860 ? 'block' : 'none')) fail('Navigation breakpoint mismatch at ' + width + 'px');
     if (layout.canvasCount !== 1 || !layout.webgl) fail('WebGL did not initialize at ' + width + 'px: ' + JSON.stringify(layout));
-    await page.screenshot({ path: join(screenshotDirectory, 'w' + width + '.png'), fullPage: false, timeout: 15000 });
+    if (width === 360 || width === 1280) {
+      await page.screenshot({ path: join(screenshotDirectory, 'w' + width + '.png'), fullPage: false, timeout: 15000 });
+    }
     console.log('VIEWPORT ' + width + 'px: ' + JSON.stringify(layout));
   }
 

@@ -113,8 +113,13 @@ function StudioEnvironment() {
 
 function Crystal({ theme, reducedMotion }) {
   const ref = useRef();
+  const materialRef = useRef();
+  const auraMaterialRef = useRef();
 
   useFrame((_, delta) => {
+    const focus = scrollState.chapter === 0 ? 1 : 0.42;
+    if (materialRef.current) materialRef.current.emissiveIntensity = 0.35 * focus;
+    if (auraMaterialRef.current) auraMaterialRef.current.opacity = 0.08 * focus;
     if (reducedMotion) return;
     ref.current.rotation.x += delta * 0.1;
     ref.current.rotation.y += delta * 0.1;
@@ -125,6 +130,7 @@ function Crystal({ theme, reducedMotion }) {
       <mesh ref={ref}>
         <icosahedronGeometry args={[0.9, 0]} />
         <meshPhysicalMaterial
+          ref={materialRef}
           color="#0b0a1a"
           metalness={0.4}
           roughness={0.18}
@@ -136,7 +142,7 @@ function Crystal({ theme, reducedMotion }) {
       </mesh>
       <mesh>
         <sphereGeometry args={[1.35, 32, 32]} />
-        <meshBasicMaterial color={theme.accent} transparent opacity={0.08} depthWrite={false} />
+        <meshBasicMaterial ref={auraMaterialRef} color={theme.accent} transparent opacity={0.08} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -145,6 +151,7 @@ function Crystal({ theme, reducedMotion }) {
 function Lattice({ theme, reducedMotion }) {
   const { nodes, edgesByChapter } = useMemo(buildLattice, []);
   const nodeRef = useRef();
+  const nodeMaterialRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const level = useRef(new Array(CHAPTERS).fill(0));
   const invalidate = useThree((state) => state.invalidate);
@@ -189,6 +196,8 @@ function Lattice({ theme, reducedMotion }) {
     }
 
     const mesh = nodeRef.current;
+    const contentFocus = scrollState.chapter === 0 ? 1 : 0.34;
+    if (nodeMaterialRef.current) nodeMaterialRef.current.opacity = 0.72 * contentFocus;
     for (let i = 0; i < NODE_COUNT; i++) {
       const chapter = Math.floor(i / PER_CHAPTER);
       dummy.position.copy(nodes[i]);
@@ -198,7 +207,7 @@ function Lattice({ theme, reducedMotion }) {
     }
     mesh.instanceMatrix.needsUpdate = true;
     edgeMaterials.forEach((material, chapter) => {
-      material.opacity = 0.6 * level.current[chapter];
+      material.opacity = 0.5 * contentFocus * level.current[chapter];
     });
 
     // Demand rendering needs another frame while the chapter reveal is still easing.
@@ -209,7 +218,7 @@ function Lattice({ theme, reducedMotion }) {
     <group>
       <instancedMesh ref={nodeRef} args={[undefined, undefined, NODE_COUNT]}>
         <icosahedronGeometry args={[1, 1]} />
-        <meshBasicMaterial toneMapped={false} />
+        <meshBasicMaterial ref={nodeMaterialRef} toneMapped={false} transparent opacity={0.72} depthWrite={false} />
       </instancedMesh>
       {edgeGeometries.map((geometry, chapter) => (
         <lineSegments key={chapter} geometry={geometry} material={edgeMaterials[chapter]} />
@@ -243,11 +252,12 @@ function Stage({ children, reducedMotion }) {
 
   useFrame((_, delta) => {
     const width = window.innerWidth;
+    const hero = scrollState.chapter === 0;
     const layout = width >= 1200
-      ? { x: 1.55, y: 0, scale: 0.78 }
+      ? (hero ? { x: 1.55, y: 0, scale: 0.78 } : { x: 3.35, y: 0.25, scale: 0.48 })
       : width >= 768
-        ? { x: 0, y: -0.75, scale: 0.62 }
-        : { x: 0, y: -1, scale: 0.42 };
+        ? (hero ? { x: 0, y: -0.75, scale: 0.62 } : { x: 1.35, y: -0.45, scale: 0.44 })
+        : (hero ? { x: 0, y: -1, scale: 0.42 } : { x: 0, y: -1.65, scale: 0.3 });
 
     const group = outer.current;
     if (reducedMotion) {

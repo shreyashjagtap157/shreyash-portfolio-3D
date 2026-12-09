@@ -122,3 +122,18 @@ No drag, no zoom, no hijacked scroll. The canvas is `pointer-events: none`, so t
 - .github/workflows/ci.yml: runs install, audit, unit tests, build, browser verification, and uploads screenshot evidence. It contains no deployment step.
 
 Automated checks do not replace visual review or real-device frame-time, memory, and thermal measurements.
+
+
+---
+
+## 11. Lattice v2.2 — chapter tracking, content focus and toolchain security
+
+- Chapter section offsets are recalculated on each animation-frame-coalesced scroll update, rather than cached once during initial mount. A ResizeObserver on main schedules a refresh when the document's overall layout changes.
+- The active section calculation is a pure `resolveActiveChapter(probeY, sectionOffsets)` helper with boundary tests.
+- The stage moves farther right and scales down after the hero; the lattice nodes, edges, crystal emission and aura become less prominent over text-heavy sections.
+- Project cards and capability panels use a mostly opaque theme-background surface with backdrop blur, so the WebGL scene cannot compromise text contrast.
+- Browser verification disables smooth scrolling only inside its test page, asserts all six chapter labels, checks four widths, captures a small representative screenshot set, tests WebGL fallback, reduced motion and axe-core.
+- The build toolchain is upgraded to Vite 8.4.2 and `@vitejs/plugin-react` 6.3.1. The unused `@react-three/drei` dependency is removed; application code imports no Drei APIs. CI must report zero npm audit findings before release.
+- Vite 8 uses Rolldown for bundling and dependency optimization; verify build output and runtime behavior rather than assuming byte-for-byte output parity with Vite 5.
+
+The visual scene remains procedural and lazy-loaded. Real-device frame-time, GPU memory, thermal and network-transfer measurements remain outstanding.

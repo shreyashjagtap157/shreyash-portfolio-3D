@@ -1,6 +1,6 @@
 # Shreyash Satish Jagtap — Interactive 3D Portfolio
 
-A separate, 3D-enabled portfolio built with React, Vite, Three.js and React Three Fiber. Its procedural WebGL hero scene complements the accessible, responsive portfolio content and is hosted independently from the existing 2D portfolio.
+A separate, 3D-enabled portfolio built with React, Vite 8, Three.js and React Three Fiber. Its procedural WebGL hero scene complements the accessible, responsive portfolio content and is hosted independently from the existing 2D portfolio.
 
 ## Project identity
 
@@ -8,7 +8,7 @@ A separate, 3D-enabled portfolio built with React, Vite, Three.js and React Thre
 - Cloudflare Worker: shreyash-portfolio-3d
 - Target URL (after first deployment): https://shreyash-portfolio-3d.ssjagtap2016.workers.dev/
 - Build output: dist/
-- Node.js: 22 (see .nvmrc)
+- Node.js: 22.12+ (see .nvmrc; CI validates with Node 22)
 
 ## Local development
 

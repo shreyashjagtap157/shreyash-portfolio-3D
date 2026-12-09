@@ -1,6 +1,6 @@
 # Shreyash Satish Jagtap — Portfolio: Full Documentation
 
-Version 1.2.0. Stack: React 18.3.1, Vite 5.4.11, Three.js 0.160.0, React Three Fiber 8.16.8, Drei 9.114.0. All are stable releases. The new code does not use removed or deprecated APIs such as `THREE.Geometry` or `THREE.Clock`. Node.js 20.19+ or 22 recommended (tested with Node 22.23.5, npm 10.9.9).
+Version 2.2.0. Stack: React 18.3.1, Vite 8.4.2, @vitejs/plugin-react 6.3.1, Three.js 0.160.0, React Three Fiber 8.16.8. The unused Drei dependency was removed. The application does not use removed or deprecated APIs such as `THREE.Geometry` or `THREE.Clock`. Node.js 22.12+ recommended (CI uses Node 22).
 
 ---
 
@@ -539,3 +539,17 @@ The v2.0 visual design is retained. The following engineering refinements addres
 - .github/workflows/ci.yml runs audit, test, build, browser, responsive and axe checks and uploads screenshots. It deliberately does not deploy.
 
 At the time of this documentation update, the content audit and unit tests pass locally. The package registry was unavailable in the authoring environment, so the Vite build and browser tests await the first GitHub Actions run. Visual screenshot review and physical-device performance testing remain open.
+
+
+---
+
+## 21. Lattice v2.2 and Vite 8 toolchain (9 December 2026)
+
+- Active section offsets are measured live on each scheduled scroll update; a main-element ResizeObserver refreshes the chapter selection after layout changes.
+- Chapter-boundary resolution is centralized in `src/chapters.js` and covered by unit tests.
+- The scene shifts farther right, scales down and dims after the hero so it remains atmospheric without competing with dense project/capability content.
+- Project cards and capability panels use a mostly opaque themed surface with backdrop blur.
+- Browser verification disables smooth scrolling in its isolated test page, checks all six chapter labels, four responsive widths, the mobile menu, reduced motion, WebGL fallback and mobile/desktop axe audits. It retains only representative screenshot captures to keep CI efficient.
+- Vite 8.4.2 and `@vitejs/plugin-react` 6.3.1 replace the vulnerable Vite 5 toolchain. The unused `@react-three/drei` package was removed. Vite 8 uses Rolldown rather than the previous esbuild/Rollup toolchain.
+
+The CI build, audit, browser checks, and an npm audit result of zero vulnerabilities are required before deployment. Real-device performance measurements remain an open acceptance gate.

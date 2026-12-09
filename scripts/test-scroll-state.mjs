@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { PORTFOLIO_CHAPTERS } from '../src/chapters.js';
+import { PORTFOLIO_CHAPTERS, resolveActiveChapter } from '../src/chapters.js';
 import {
   getActiveChapter,
   scrollState,
@@ -19,6 +19,12 @@ const expected = [
 
 assert.deepEqual(PORTFOLIO_CHAPTERS.map(({ id, label }) => [id, label]), expected);
 assert.equal(new Set(PORTFOLIO_CHAPTERS.map(({ id }) => id)).size, expected.length);
+assert.equal(resolveActiveChapter(0, [0, 100, 200, 300, 400, 500]), 0);
+assert.equal(resolveActiveChapter(99, [0, 100, 200, 300, 400, 500]), 0);
+assert.equal(resolveActiveChapter(100, [0, 100, 200, 300, 400, 500]), 1);
+assert.equal(resolveActiveChapter(450, [0, 100, 200, 300, 400, 500]), 4);
+assert.equal(resolveActiveChapter(900, [0, 100, 200, 300, 400, 500]), 5);
+assert.equal(resolveActiveChapter(900, [0, Number.NaN, 200, 300, 400, 500]), 5);
 
 let notifications = 0;
 const unsubscribe = subscribeToChapter(() => { notifications += 1; });
