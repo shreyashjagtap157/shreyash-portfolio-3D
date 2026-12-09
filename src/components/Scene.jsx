@@ -1,10 +1,13 @@
-// Procedural 3D hero. No external assets: geometry, shaders and environment are generated in code.
+// Full-page 3D scene. One fixed canvas behind all sections.
+// Hero: procedural core (shader), halo, rings and particles. Other sections: real glTF models (CC0, Khronos sample assets).
 // Uses only current APIs: three r160 (ShaderMaterial, InstancedMesh, PMREMGenerator.fromScene),
 // React Three Fiber 8 (Canvas, useFrame, useThree) and RoomEnvironment from three/examples.
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { useGLTF } from '@react-three/drei';
+import { scrollState } from '../scrollState.js';
 
 const reduceMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -154,7 +157,10 @@ function Ring({ theme, radius, tube, rotation, speed, colorKey }) {
   const ref = useRef();
   const color = theme[colorKey];
   useFrame((_, delta) => {
-    if (!reduceMotion) ref.current.rotation.z += delta * speed;
+    if (reduceMotion) return;
+    ref.current.rotation.z += delta * speed * (1 + scrollState.p * 3);
+    const target = 1 + scrollState.p * 0.35;
+    ref.current.scale.setScalar(ref.current.scale.x + (target - ref.current.scale.x) * 0.1);
   });
   return (
     <mesh ref={ref} rotation={rotation}>
@@ -217,47 +223,114 @@ function Particles({ theme }) {
 
 function Rig({ children }) {
   const ref = useRef();
-  const scrollRef = useRef(0);
-  useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      scrollRef.current = h > 0 ? window.scrollY / h : 0;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-  useFrame((state, delta) => {
+  useFrame((state) => {
     if (reduceMotion) return;
     const g = ref.current;
-    const s = scrollRef.current;
     g.rotation.y += (state.pointer.x * 0.4 - g.rotation.y) * 0.05;
-    g.rotation.x += (-state.pointer.y * 0.25 - g.rotation.x) * 0.05;
-    g.rotation.z += (s * 0.15 - g.rotation.z) * 0.05;
+    const targetX = -state.pointer.y * 0.25 + scrollState.p * 0.6;
+    g.rotation.x += (targetX - g.rotation.x) * 0.05;
+    g.rotation.z += (scrollState.p * 0.15 - g.rotation.z) * 0.05;
   });
   return <group ref={ref}>{children}</group>;
 }
 
-export default function Hero3D({ theme }) {
+// Chapter models, indexed to match CHAPTER_IDS. Index 0 is the hero (procedural core).
+const CHAPTER_MODELS = [
+  null,
+  '/models/SheenChair.glb',
+  '/models/ToyCar.glb',
+  '/models/BoomBox.glb',
+  '/models/WaterBottle.glb',
+  '/models/Avocado.glb',
+];
+
+// Eases a group in and out depending on whether its chapter is active.
+function useChapterFade(index, ref) {
+  const level = useRef(index === 0 ? 1 : 0);
+  useFrame(() => {
+    const target = scrollState.chapter === index ? 1 : 0;
+    level.current += (target - level.current) * 0.06;
+    const v = level.current;
+    ref.current.visible = v > 0.005;
+    ref.current.scale.setScalar(0.0001 + v);
+    return v;
+  });
+  return level;
+}
+
+function HeroCore({ theme }) {
+  const ref = useRef();
+  useChapterFade(0, ref);
+  return (
+    <group ref={ref}>
+      <Core theme={theme} />
+      <Halo theme={theme} />
+    </group>
+  );
+}
+
+// A real glTF model, normalised to a fixed size and centred, then faded in when its chapter is active.
+function ChapterModel({ index, src }) {
+  const { scene } = useGLTF(src, false, true);
+  const outer = useRef();
+  const fitted = useMemo(() => {
+    const clone = scene.clone(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = box.getSize(new THREE.Vector3());
+    const centre = box.getCenter(new THREE.Vector3());
+    clone.position.sub(centre);
+    const holder = new THREE.Group();
+    holder.add(clone);
+    holder.scale.setScalar(2.2 / Math.max(size.x, size.y, size.z, 1e-6));
+    return holder;
+  }, [scene]);
+
+  const level = useRef(0);
+  useFrame((_, delta) => {
+    const g = outer.current;
+    const target = scrollState.chapter === index ? 1 : 0;
+    level.current += (target - level.current) * 0.06;
+    const v = level.current;
+    g.visible = v > 0.005;
+    g.scale.setScalar(0.0001 + v);
+    const wide = window.innerWidth > 900;
+    const tx = wide ? 2.3 : 0;
+    const ty = wide ? 0 : -1.4;
+    g.position.x += (tx - g.position.x) * 0.08;
+    g.position.y += (ty - g.position.y) * 0.08;
+    if (!reduceMotion) g.rotation.y += delta * 0.35;
+  });
+
+  return (
+    <group ref={outer}>
+      <primitive object={fitted} />
+    </group>
+  );
+}
+
+export default function Scene({ theme }) {
   return (
     <Canvas
       camera={{ position: [0, 0, 7.5], fov: 40 }}
-      dpr={[1, 2]}
+      dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}
       frameloop={reduceMotion ? 'demand' : 'always'}
+      style={{ position: 'fixed', inset: 0 }}
     >
       <StudioEnvironment />
       <ambientLight intensity={0.25} />
       <directionalLight position={[3, 4, 5]} intensity={1.4} />
       <pointLight position={[-3, -2, 3]} color={theme.accent} intensity={18} />
       <Rig>
-        <Core theme={theme} />
-        <Halo theme={theme} />
+        <HeroCore theme={theme} />
         <Ring theme={theme} colorKey="accent2" radius={2.1} tube={0.012} rotation={[Math.PI / 2.4, 0, 0]} speed={0.18} />
         <Ring theme={theme} colorKey="accent" radius={2.7} tube={0.008} rotation={[0, Math.PI / 3, 0.4]} speed={-0.11} />
         <Ring theme={theme} colorKey="accent2" radius={3.3} tube={0.005} rotation={[Math.PI / 5, Math.PI / 6, 0]} speed={0.07} />
         <Particles theme={theme} />
       </Rig>
+      <Suspense fallback={null}>
+        {CHAPTER_MODELS.map((src, i) => (src ? <ChapterModel key={src} index={i} src={src} /> : null))}
+      </Suspense>
     </Canvas>
   );
 }

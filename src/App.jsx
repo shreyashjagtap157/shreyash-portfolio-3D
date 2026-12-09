@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { themes } from './themes.js';
 import { profile } from './data.js';
 import Loader from './components/Loader.jsx';
 import Nav from './components/Nav.jsx';
 import Hero from './components/Hero.jsx';
+import SceneBoundary from './components/SceneBoundary.jsx';
+
+const Scene = lazy(() => import('./components/Scene.jsx'));
 import ScrollProgress from './components/ScrollProgress.jsx';
 import Cursor from './components/Cursor.jsx';
 import Ticker from './components/Ticker.jsx';
@@ -28,6 +31,13 @@ export default function App() {
   });
   const [loaded, setLoaded] = useState(false);
   const handleLoaded = useCallback(() => setLoaded(true), []);
+
+  // Always start at the top of the page, even on reload or when the URL has no hash.
+  useEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (window.location.hash === '#main') history.replaceState(null, '', window.location.pathname);
+    if (!window.location.hash) window.scrollTo(0, 0);
+  }, []);
 
   // Apply semantic tokens as CSS custom properties.
   useEffect(() => {
@@ -59,11 +69,18 @@ export default function App() {
   return (
     <>
       {!loaded && <Loader onDone={handleLoaded} />}
+      <div className="global-scene" aria-hidden="true">
+        <SceneBoundary>
+          <Suspense fallback={null}>
+            <Scene theme={themes[theme]} />
+          </Suspense>
+        </SceneBoundary>
+      </div>
       <ScrollProgress />
       <Cursor />
       <Nav theme={theme} setTheme={setTheme} />
       <main id="main">
-        <Hero theme={themes[theme]} name={profile.name} />
+        <Hero />
         <Ticker />
         <About />
         <Method />

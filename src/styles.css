@@ -217,3 +217,14 @@ img, svg { display: block; max-width: 100%; }
 .skip-link:focus {
   top: 12px;
 }
+
+/* ---- v1.4: full-page 3D scene behind all sections ---- */
+.global-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.global-scene canvas { pointer-events: none; }
+.nav, main, .footer { position: relative; z-index: 1; }
+.nav { z-index: 50; }
+.progress, .cursor { z-index: 60; }
+.loader { z-index: 100; }
+.hero { background: transparent; }
+main > section, .ticker { background: transparent; }
+.ticker { background: color-mix(in srgb, var(--surface) 60%, transparent); }

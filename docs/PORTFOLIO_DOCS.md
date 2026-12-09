@@ -470,3 +470,30 @@ Not implemented. Only English copy is present. Dossier Milestone D (EN, DE, FR, 
 
 ### 15.7 Validation record
 Build and audit pass on the current commit. Not yet done: browser checks, accessibility tests, responsive checks at the sizes the dossier lists, and live-site smoke tests.
+
+---
+
+## 17. Full-page 3D scene (v1.4)
+
+One fixed canvas (`Scene.jsx`) sits behind every section. Scrolling changes which model is shown.
+
+| Chapter (section in view) | 3D content | Source |
+|---|---|---|
+| Hero (`#top`) | Shader core with fresnel halo | Procedural, in code |
+| About (`#about`) | Sheen Chair | Khronos sample, CC0 |
+| Work (`#work`) | Toy Car | Khronos sample, CC0 |
+| Experience (`#experience`) | BoomBox | Khronos sample, CC0 |
+| Capabilities (`#stack`) | Water Bottle | Khronos sample, CC0 |
+| Contact (`#contact`) | Avocado | Khronos sample, CC0 |
+
+Rings and particles stay on through every chapter. The active model is scaled in and out (eased), placed on the right on wide screens and below the text on narrow ones, and spins slowly. Models are loaded with `useGLTF(path, false, true)`: meshopt on, Draco off, so no external decoder is fetched.
+
+Chapter detection: `ScrollProgress.jsx` reads the top of each section (`CHAPTER_IDS`) and writes the active chapter to `scrollState`. The order must match `CHAPTER_MODELS` in `Scene.jsx`.
+
+Notes:
+- Drag-to-orbit was removed. The canvas is non-interactive, so touch scrolling over the page keeps working. Pointer parallax remains.
+- The models are sample assets and are not your own work. Replace them by putting a `.glb` in `public/models/` and changing `CHAPTER_MODELS`. Record the source and licence in `public/models/ASSETS.md`.
+- The page starts at the top on every load. A `#main` hash is removed, and the skip link stays hidden until it is focused.
+- Dev server: `npm run dev` serves only at `http://localhost:5173` (strict port, localhost only). The deployed build is separate.
+
+Not verified in a browser on this machine.
