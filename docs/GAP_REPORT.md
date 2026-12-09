@@ -195,10 +195,13 @@ Please review this gap report and confirm which items to implement before I proc
 
 ## Current verification handoff — 9 December 2026 (v2.2.5)
 
-- Latest fully verified commit before the tablet-only adjustment: `58b31a38ef982b88933d0aca6688f36b9ef77226`.
+- Latest tablet-verified source commit: `f822ac4899544ad3157529fc45ee25f007c4175a`. The validated Vite 8 lockfile was then committed separately by CI as `8cc5d759bf99ec8f7a61f9763e9feff92ebc66e3`.
 - CI run `48299680382`: success. npm audit: zero vulnerabilities. Content audit: 25 files, no prohibited content. Browser verification: six chapter labels, theme persistence, no document horizontal overflow at 360/768/1280/1920, one-row mobile CTAs at 360 px, WebGL initialized at all four widths, reduced-motion flow, mobile navigation, WebGL fallback, zero axe violations (mobile + desktop), zero browser console warnings/errors.
 - Evidence artifact: `portfolio-browser-evidence` attached to the run and retained by GitHub Actions until 23 December 2026.
 - Screenshots were visually inspected. Desktop hero composition and mobile CTA separation are accepted. At 768 px, the scene still approached the bottom scroll cue; v2.2.5 raises/reduces the tablet scene and must be reviewed in the next CI artifact.
-- Dependency graph caution: Vite 8.4.2 and @vitejs/plugin-react 6.3.1 are package.json targets. The tracked package-lock.json is not regenerated yet; CI resolves it in a temporary runner before npm ci and uploads the generated lockfile in the artifact. Commit that generated lockfile to make local npm ci reproducible, then remove the resolver step.
+- Dependency graph: Vite 8.4.2 and @vitejs/plugin-react 6.3.1 are reflected in both package.json and the committed package-lock.json. The unused Drei dependency is absent. Local npm ci is now the intended reproducible install path.
 - Not deployed. Cloudflare Worker configuration/secrets and first production deployment remain separate release gates.
 - Not measured: physical phone/browser performance, GPU memory, sustained frame times, thermal behavior, and network transfer on constrained connections.
+
+
+- Strict-lockfile follow-up: CI was changed to use the tracked lockfile directly. The next Actions run must confirm `npm ci` without a preceding lockfile-generation step.

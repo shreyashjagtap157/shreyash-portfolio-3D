@@ -34,4 +34,4 @@ Install and authenticate the Cloudflare CLI, then run:
 
 The deploy script builds the Vite app and deploys dist/ as an assets-only Worker. Keep the package name as shreyash-portfolio-3d. See docs/DEPLOYMENT.md for safeguards.
 
-See docs/PORTFOLIO_DOCS.md for the application architecture, docs/SCENE_SPEC.md for the 3D scene design, and docs/GAP_REPORT.md for the current implementation inventory and verification handoff. Note: the committed lockfile still needs to be regenerated from package.json; use the CI artifact noted in the gap report or regenerate it locally before using npm ci.
+See docs/PORTFOLIO_DOCS.md for the application architecture, docs/SCENE_SPEC.md for the 3D scene design, and docs/GAP_REPORT.md for the current implementation inventory and verification handoff. The Vite 8 package-lock.json is committed and should be installed using npm ci.

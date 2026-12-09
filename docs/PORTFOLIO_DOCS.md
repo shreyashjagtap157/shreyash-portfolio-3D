@@ -552,7 +552,7 @@ At the time of this documentation update, the content audit and unit tests pass 
 - Browser verification disables smooth scrolling in its isolated test page, checks all six chapter labels, four responsive widths, the mobile menu, reduced motion, WebGL fallback and mobile/desktop axe audits. It retains only representative screenshot captures to keep CI efficient.
 - Vite 8.4.2 and `@vitejs/plugin-react` 6.3.1 replace the vulnerable Vite 5 toolchain. The unused `@react-three/drei` package was removed. Vite 8 uses Rolldown rather than the previous esbuild/Rollup toolchain.
 
-The CI build, audit, browser checks, and an npm audit result of zero vulnerabilities are required before deployment. Real-device performance measurements remain an open acceptance gate.
+The CI build, audit, browser checks, and an npm audit result of zero vulnerabilities are required before deployment. The validated Vite 8 package-lock.json is now committed and CI uses strict npm ci. Real-device performance measurements remain an open acceptance gate.
 
 
 ---
@@ -610,3 +610,20 @@ The 360 px screenshot review showed the final lattice nodes touching the lower h
 - `npm audit --audit-level=moderate` reported 0 vulnerabilities on the CI-generated Vite 8 dependency graph.
 
 Known reproducibility gap: the committed `package-lock.json` still describes the pre-upgrade Vite 5/Drei dependency graph. CI currently runs `npm install --package-lock-only --ignore-scripts --no-audit` before `npm ci`, so the generated lockfile used by CI is correct and is attached to the browser evidence artifact, but a local `npm ci` from the committed lockfile is not yet the validated path. Replace and commit the generated lockfile before simplifying CI to strict `npm ci` only.
+
+
+---
+
+## 27. Reproducible dependency lock (9 December 2026)
+
+The Vite 8 lockfile was regenerated and verified by the successful CI run, then committed to main by the guarded workflow step. It now matches package.json:
+
+- `vite@8.4.2`
+- `@vitejs/plugin-react@6.3.1`
+- `@react-three/fiber@8.16.8`
+- `react@18.3.1`
+- `react-dom@18.3.1`
+- `three@0.160.0`
+- No `@react-three/drei` entry.
+
+The CI workflow has been changed to use the committed lockfile directly with `npm ci`; it no longer mutates the lockfile during validation. The next run verifies this strict reproducibility path.
