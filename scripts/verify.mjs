@@ -110,24 +110,59 @@ try {
   ];
   for (const chapter of chapters) {
     await checkChapter(page, chapter[0], chapter[1]);
+    await page.screenshot({
+      path: join(screenshotDirectory, 'chapter-' + chapter[0] + '.png'),
+      fullPage: false,
+      timeout: 15000,
+    });
     console.log('CHAPTER: ' + chapter[0] + ' -> ' + chapter[1]);
   }
+
+  // Start responsive viewport captures from the hero, not whichever section was last checked.
+  await checkChapter(page, 'top', 'Seed');
 
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     const layout = await page.evaluate(() => {
-      const stage = document.querySelector('.stage');
-      const toggle = document.querySelector('.nav__toggle');
+      const viewportWidth = window.innerWidth;
+      const overflowingElements = [...document.querySelectorAll('body *')]
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || null,
+            className: typeof element.className === 'string' ? element.className.trim().slice(0, 100) : '',
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            position: style.position,
+            overflowX: style.overflowX,
+          };
+        })
+        .filter((element) => element.right > viewportWidth + 2 || element.left < -2)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 15);
+      const bodyAfter = getComputedStyle(document.body, '::after');
+      const htmlAfter = getComputedStyle(document.documentElement, '::after');
       const canvas = document.querySelector('.global-scene canvas');
       let webgl = false;
       try { webgl = Boolean(canvas && (canvas.getContext('webgl2') || canvas.getContext('webgl'))); } catch {}
       return {
+        viewportWidth,
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body.scrollWidth,
-        stageDisplay: stage ? getComputedStyle(stage).display : 'missing',
-        menuDisplay: toggle ? getComputedStyle(toggle).display : 'missing',
+        stageDisplay: getComputedStyle(document.querySelector('.stage')).display,
+        menuDisplay: getComputedStyle(document.querySelector('.nav__toggle')).display,
         canvasCount: document.querySelectorAll('.global-scene canvas').length,
         webgl,
+        overflowingElements,
+        pseudoElements: {
+          bodyAfter: { position: bodyAfter.position, left: bodyAfter.left, right: bodyAfter.right, width: bodyAfter.width, transform: bodyAfter.transform },
+          htmlAfter: { position: htmlAfter.position, left: htmlAfter.left, right: htmlAfter.right, width: htmlAfter.width, transform: htmlAfter.transform },
+        },
       };
     });
     if (layout.documentWidth > width + 2 || layout.bodyWidth > width + 2) fail('Horizontal overflow at ' + width + 'px: ' + JSON.stringify(layout));
@@ -135,7 +170,7 @@ try {
     if (width > 600 && layout.stageDisplay === 'none') fail('Stage indicator should be visible at ' + width + 'px');
     if (layout.menuDisplay !== (width <= 860 ? 'block' : 'none')) fail('Navigation breakpoint mismatch at ' + width + 'px');
     if (layout.canvasCount !== 1 || !layout.webgl) fail('WebGL did not initialize at ' + width + 'px: ' + JSON.stringify(layout));
-    await page.screenshot({ path: join(screenshotDirectory, 'w' + width + '.png'), fullPage: true });
+    await page.screenshot({ path: join(screenshotDirectory, 'w' + width + '.png'), fullPage: false, timeout: 15000 });
     console.log('VIEWPORT ' + width + 'px: ' + JSON.stringify(layout));
   }
 

@@ -31,6 +31,11 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Report dependency advisories
+        run: |
+          npm audit --json > npm-audit-report.json || true
+          node --input-type=module -e "import fs from 'node:fs'; const report = JSON.parse(fs.readFileSync('npm-audit-report.json', 'utf8')); console.log('Dependency vulnerability summary:', JSON.stringify(report.metadata?.vulnerabilities ?? {})); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) { for (const advisory of item.via ?? []) { if (typeof advisory === 'string') console.log(name + ': ' + advisory); else console.log([name, item.severity, advisory.title, advisory.url, advisory.range].filter(Boolean).join(' | ')); } }"
+
       - name: Audit public content
         run: npm run audit
 
@@ -54,6 +59,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: portfolio-browser-evidence
-          path: artifacts/portfolio-verify/
+          path: |\n            artifacts/portfolio-verify/\n            npm-audit-report.json
           if-no-files-found: ignore
           retention-days: 14
