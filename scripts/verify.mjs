@@ -86,7 +86,7 @@ try {
   await page.waitForSelector('h1', { timeout: 30000 });
   // The real site uses smooth scrolling; disable it for exact chapter-boundary assertions.
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
-  await page.waitForTimeout(3300);
+  await page.waitForSelector('.loader', { state: 'detached', timeout: 10000 });
   await page.screenshot({ path: join(screenshotDirectory, 'hero.png'), fullPage: false, timeout: 15000 });
 
   const name = (await page.locator('h1').textContent())?.trim();
@@ -97,6 +97,7 @@ try {
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'orbital');
   await page.reload({ waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'orbital');
+  await page.waitForSelector('.loader', { state: 'detached', timeout: 10000 });
   console.log('THEME: selection and persistence passed');
 
   await page.keyboard.press('Tab');

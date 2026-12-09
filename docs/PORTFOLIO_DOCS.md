@@ -553,3 +553,14 @@ At the time of this documentation update, the content audit and unit tests pass 
 - Vite 8.4.2 and `@vitejs/plugin-react` 6.3.1 replace the vulnerable Vite 5 toolchain. The unused `@react-three/drei` package was removed. Vite 8 uses Rolldown rather than the previous esbuild/Rollup toolchain.
 
 The CI build, audit, browser checks, and an npm audit result of zero vulnerabilities are required before deployment. Real-device performance measurements remain an open acceptance gate.
+
+
+---
+
+## 22. Hero and loader verification refinement (v2.2.1)
+
+- Wide desktop hero uses a left-aligned copy column and right-side 3D focal point, reducing text/object overlap.
+- Tablet/mobile layouts keep centered copy and move the 3D stage lower with reduced scale.
+- Loader completion timer cleanup is explicit.
+- Playwright waits for the loader to detach after both initial navigation and the theme-persistence reload before screenshots are captured.
+- The new hero and work screenshots are reviewed from the CI artifact, not inferred from a successful build alone.

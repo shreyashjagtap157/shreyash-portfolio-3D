@@ -10,6 +10,7 @@ export default function Loader({ onDone }) {
     const start = performance.now();
     const duration = 2600;
     let raf;
+    let completionTimer;
     const tick = (now) => {
       const p = Math.min(1, (now - start) / duration);
       setProgress(Math.round(p * 100));
@@ -17,11 +18,14 @@ export default function Loader({ onDone }) {
         raf = requestAnimationFrame(tick);
       } else {
         setFading(true);
-        setTimeout(onDone, 600);
+        completionTimer = setTimeout(onDone, 600);
       }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (completionTimer) clearTimeout(completionTimer);
+    };
   }, [onDone]);
 
   const phase = PHASES[Math.min(PHASES.length - 1, Math.floor(progress / 21))];

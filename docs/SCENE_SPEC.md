@@ -137,3 +137,14 @@ Automated checks do not replace visual review or real-device frame-time, memory,
 - Vite 8 uses Rolldown for bundling and dependency optimization; verify build output and runtime behavior rather than assuming byte-for-byte output parity with Vite 5.
 
 The visual scene remains procedural and lazy-loaded. Real-device frame-time, GPU memory, thermal and network-transfer measurements remain outstanding.
+
+
+---
+
+## 12. Hero hierarchy and loader lifecycle (v2.2.1)
+
+- At wide desktop widths (1200 px and above), hero copy occupies a left-aligned text column while the procedural crystal/lattice remains on the right. The hero scroll cue moves to the lower-right.
+- At tablet and mobile widths, the copy remains centered and the 3D stage is lowered and reduced so it does not compete with the text.
+- Project and capability panels retain a mostly opaque themed background with backdrop blur.
+- The loader's completion timer is cancelled during effect cleanup, including React StrictMode cleanup/unmount paths.
+- Playwright waits for the loader element to detach after both initial load and the theme-persistence reload before taking visual evidence. This prevents the progress overlay from contaminating screenshots.

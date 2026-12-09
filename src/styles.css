@@ -67,6 +67,17 @@ img, svg { display: block; max-width: 100%; }
 .hero__meta { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; animation: pulse 2.4s var(--ease) infinite; }
 @keyframes pulse { 50% { opacity: .35; } }
 
+/* Desktop hero keeps the copy in a dedicated left column and the 3D focal point on the right. */
+@media (min-width: 1200px) {
+  .hero { place-items: center start; }
+  .hero__copy { max-width: 650px; text-align: left; }
+  .hero__name { justify-content: flex-start; }
+  .hero__tagline { margin-left: 0; margin-right: 0; }
+  .hero__cta { justify-content: flex-start; }
+  .hero__meta { left: auto; right: clamp(20px, 6vw, 96px); transform: none; }
+}
+
+
 /* Shared */
 .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
 .section { padding: clamp(72px, 10vw, 140px) clamp(20px, 6vw, 96px); max-width: 1280px; margin: 0 auto; }

@@ -1,6 +1,6 @@
 # Portfolio Gap Report
 
-> **Current status (9 December 2026, Lattice v2.1 engineering update):** The active scene is a procedural crystal and 48-node lattice. It has six chapters, live section-offset recalculation, shared chapter-state notifications, runtime reduced-motion support, demand-render invalidation, responsive scene placement, content-focused visual dimming, deterministic boundary tests, and a browser verification workflow. The tables that follow are historical v1.2/v1.4 inventory and are not a description of the active scene.
+> **Current status (9 December 2026, Lattice v2.2.1 engineering update):** The active scene is a procedural crystal and 48-node lattice. It has six chapters, live section-offset recalculation, shared chapter-state notifications, runtime reduced-motion support, demand-render invalidation, responsive scene placement, content-focused visual dimming, deterministic boundary tests, and a browser verification workflow. The tables that follow are historical v1.2/v1.4 inventory and are not a description of the active scene.
 
 ## Current-state assessment
 
