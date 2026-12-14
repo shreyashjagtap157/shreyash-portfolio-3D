@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 // real text. Disabled under reduced motion (renders plain text).
 const CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
-export default function ScrambleText({ children, duration = 1.2 }) {
-  const [text, setText] = useState(String(children));
+export default function ScrambleText({ children, duration = 1000 }) {
+  const target = String(children);
+  const [text, setText] = useState(target);
   const [active, setActive] = useState(false);
   const ref = useRef(null);
 
@@ -14,39 +15,38 @@ export default function ScrambleText({ children, duration = 1.2 }) {
       typeof window === 'undefined' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      setText(String(children));
+      setText(target);
       setActive(false);
       return;
     }
-    const el = ref.current;
-    const target = String(children);
+    // Time-based: the whole reveal takes `duration` ms regardless of heading length or frame rate.
     const chars = target.split('');
-    const steps = Math.max(8, Math.round(target.length * 2.5));
-    let frame = 0;
+    const start = performance.now();
     let raf;
-    const loop = () => {
-      const t = frame / steps;
+    const frame = (now) => {
+      const t = Math.min(1, (now - start) / duration);
       if (t >= 1) {
         setText(target);
         setActive(false);
         return;
       }
       const revealed = Math.floor(t * chars.length);
-      const next = chars.map((c, i) =>
-        i < revealed ? c : CHARSET[Math.floor(Math.random() * CHARSET.length)]
-      ).join('');
-      setText(next);
-      frame += 1;
-      raf = requestAnimationFrame(loop);
+      // Spaces are kept during the scramble, so words can still wrap on narrow screens.
+      setText(
+        chars.map((c, i) => (i < revealed || c === ' ' ? c : CHARSET[Math.floor(Math.random() * CHARSET.length)])).join('')
+      );
+      raf = requestAnimationFrame(frame);
     };
     setActive(true);
-    raf = requestAnimationFrame(loop);
+    raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [children, duration]);
+  }, [target, duration]);
+
   return (
     <span ref={ref} className={`scramble ${active ? 'scramble--active' : ''}`}>
-      {text}
+      {/* Screen readers get the real text; the scrambled frames are hidden from them. */}
+      <span aria-hidden="true">{text}</span>
+      <span className="sr-only">{target}</span>
     </span>
   );
 }

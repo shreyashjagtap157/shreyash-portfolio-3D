@@ -634,3 +634,11 @@ The CI workflow has been changed to use the committed lockfile directly with `np
 ## 28. Browser chapter-transition diagnostics
 
 The strict `npm ci` run passed install, audit, content audit, unit tests and production build but one Chromium run timed out waiting for the Experience stage label after the previous chapter passed. `scripts/verify.mjs` now allows 8 seconds for the chapter label and logs the active label, scroll position and all section offsets/heights if a transition does not settle. This improves diagnosis under variable CI rendering speed without changing the runtime chapter-selection algorithm.
+
+---
+
+## 20. Fonts, verification and fixes (this pass)
+
+- Fonts are self-hosted (`public/fonts/`, SIL Open Font License). Google Fonts is no longer used. The site makes no third-party font requests.
+- Browser verification (`npm run verify`) passes with a real Chromium. Results and screenshots are in `docs/VERIFICATION.md`.
+- Fixes: heading overflow on narrow screens, fixed nav, time-based scramble with screen-reader text, frame-rate independent scene easing.

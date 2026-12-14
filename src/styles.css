@@ -1,3 +1,8 @@
+/* Self-hosted fonts (SIL Open Font License; see public/fonts/LICENSE-*.txt). No third-party font requests. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/space-grotesk-latin-600-normal.woff2") format("woff2"); }
 /* Design tokens are set at runtime from src/themes.js as --bg, --fg, --muted, --line, --surface, --accent, --accent2 */
 :root {
   --bg: #05060a; --fg: #e8ecf6; --muted: #8b93a7; --line: rgba(255,255,255,.1);
@@ -82,7 +87,7 @@ img, svg { display: block; max-width: 100%; }
 .eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
 .section { padding: clamp(72px, 10vw, 140px) clamp(20px, 6vw, 96px); max-width: 1280px; margin: 0 auto; }
 .section--tight { padding-top: 40px; padding-bottom: 40px; }
-.section__title { font-family: var(--font-display); font-size: clamp(30px, 4.6vw, 60px); line-height: 1.05; letter-spacing: -.02em; font-weight: 600; margin-bottom: 18px; }
+.section__title { overflow-wrap: anywhere; font-family: var(--font-display); font-size: clamp(30px, 4.6vw, 60px); line-height: 1.05; letter-spacing: -.02em; font-weight: 600; margin-bottom: 18px; }
 .section__lede { color: var(--muted); max-width: 680px; font-size: 17px; }
 .sub { font-family: var(--font-display); font-size: 22px; margin: 56px 0 16px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); font-weight: 500; transition: transform .3s var(--ease), background .3s, border-color .3s; background: var(--surface); }
@@ -204,7 +209,7 @@ img, svg { display: block; max-width: 100%; }
 @media (max-width: 760px) { .archive__item { grid-template-columns: 1fr; } .archive__item a, .archive__lim { grid-column: auto; justify-self: start; } }
 
 /* Scramble heading */
-.scramble { display: inline-block; }
+.scramble { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .scramble--active { animation: scramble 1.2s var(--ease) forwards; }
 @keyframes scramble {
   0% { filter: blur(0); }
@@ -232,8 +237,8 @@ img, svg { display: block; max-width: 100%; }
 /* ---- v1.4: full-page 3D scene behind all sections ---- */
 .global-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .global-scene canvas { pointer-events: none; }
-.nav, main, .footer { position: relative; z-index: 1; }
-.nav { z-index: 50; }
+.main-layer, main, .footer { position: relative; z-index: 1; }
+.nav { position: fixed; z-index: 50; }
 .progress, .cursor { z-index: 60; }
 .loader { z-index: 100; }
 .hero { background: transparent; }
