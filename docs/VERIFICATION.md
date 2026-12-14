@@ -22,6 +22,6 @@ Result: **PASSED, 0 failures**.
 - `desktop-projects-scramble-midway.png`: captured mid-scramble. Kept to show the transition state.
 
 ## Open
-- The crystal may overlap body text in the right column at 1440 px. The headless renderer runs far below real frame rates, so the screenshots can't confirm where it settles. Check on a real display.
+- **Crystal vs body text at 1440 px (calculated, not observed).** The stage settles at x = 4.0 with scale 0.8 on screens 1200 px and wider. At 1440 px one world unit is about 165 px, so the crystal's left edge sits near x = 1261 px and the body text column ends near 1230 px. Only the faint outer halo reaches the column edge. The headless renderer ran the scene at about 0.5 fps, so it never settled and screenshots can't confirm this. Check on a real display.
 - The scroll cue on mobile overlaps the bottom nodes slightly.
 - Frame time and phone performance are not measured (SCENE_SPEC test plan step 7).

@@ -84,15 +84,19 @@ No drag, no zoom, no hijacked scroll. The canvas is `pointer-events: none`, so t
 | Scene chunk (lazy) | under 300 KB gzipped beyond three.js | to be measured on build |
 | Fonts | Google Fonts, as before | unchanged |
 
-## 8. Test plan (to be run, not yet run)
+## 8. Test plan and status
 
-1. `npm run audit` and `npm run build` pass.
-2. `npm run dev` at http://localhost:5173: hero renders; scroll to each section; the stage label and layer count change in order.
-3. Theme switch: fog, ground, crystal, and edges recolour.
-4. Widths 360, 768, 1280, 1920: the stage group sits right on wide screens and below the text on narrow ones; text stays readable.
-5. Emulated reduced motion: no continuous motion.
-6. Disable WebGL in the browser: page content is complete.
-7. Measure frame time on a mid-range phone; record in `docs/PERF.md`.
+| # | Check | Status |
+|---|---|---|
+| 1 | `npm run audit` and `npm run build` pass | Done (every commit) |
+| 2 | Dev or preview: hero renders; each section changes the stage label in order | Done: `npm run verify` (all six chapters) |
+| 3 | Theme switch recolours fog, ground, crystal, nodes, edges | Partly: theme selection and persistence verified; recolour of the scene not inspected |
+| 4 | Widths 360, 768, 1280, 1920: no overflow; layout sits right on wide, below text on narrow | Done for overflow (verify). Layout by calculation on wide screens; mobile hero checked by screenshot |
+| 5 | Emulated reduced motion: no continuous motion | Done: `npm run verify` checks reduced motion |
+| 6 | WebGL disabled: page content complete | Done: `npm run verify` checks the fallback |
+| 7 | Frame time on a mid-range phone, recorded in docs/PERF.md | **Open**: needs a real device. Headless frame rate is not representative (about 0.5 fps for the scene) |
+
+Method notes: see docs/VERIFICATION.md. Headless Chromium 131 from the npm package @sparticuz/chromium.
 
 ## 9. Limits
 
