@@ -256,3 +256,6 @@ main > section, .ticker { background: transparent; }
 @media (max-width: 380px) {
   .hero__cta .btn { padding: 9px 9px; font-size: 12px; }
 }
+
+/* ---- Narrow screens: keep the scroll cue clear of the lattice nodes ---- */
+@media (max-width: 600px) { .hero__meta { bottom: 12px; } }

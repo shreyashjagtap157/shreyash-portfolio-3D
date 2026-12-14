@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { themes } from '../themes.js';
 import { profile } from '../data.js';
 
+import { t } from '../i18n/index.js';
+
 const LINKS = [
-  ['#about', 'About'],
-  ['#work', 'Work'],
-  ['#experience', 'Experience'],
-  ['#stack', 'Capabilities'],
-  ['#contact', 'Contact'],
+  ['#about', 'nav.about'],
+  ['#work', 'nav.work'],
+  ['#experience', 'nav.experience'],
+  ['#stack', 'nav.capabilities'],
+  ['#contact', 'nav.contact'],
 ];
 
 export default function Nav({ theme, setTheme }) {
@@ -57,9 +59,9 @@ export default function Nav({ theme, setTheme }) {
       </button>
 
       <nav id="nav-links" className={`nav__links ${open ? 'nav__links--open' : ''}`} onClick={() => setOpen(false)}>
-        {LINKS.map(([href, label]) => (
+        {LINKS.map(([href, key]) => (
           <a key={href} href={href} className={active === href ? 'nav__link--active' : ''}>
-            {label}
+            {t(key)}
           </a>
         ))}
         <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>

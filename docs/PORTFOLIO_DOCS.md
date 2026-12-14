@@ -638,3 +638,12 @@ The strict `npm ci` run passed install, audit, content audit, unit tests and pro
 - Fonts are self-hosted (`public/fonts/`, SIL Open Font License). Google Fonts is no longer used. The site makes no third-party font requests.
 - Browser verification (`npm run verify`) passes with a real Chromium. Results and screenshots are in `docs/VERIFICATION.md`.
 - Fixes: heading overflow on narrow screens, fixed nav, time-based scramble with screen-reader text, frame-rate independent scene easing.
+
+---
+
+## 21. Localisation scaffolding
+
+- `src/i18n/` holds the English strings and locale selection. English is the only live locale.
+- Navigation and three hero buttons use translation keys. Other copy is still English.
+- Drafts for DE, FR, HI and MR are in `docs/TRANSLATION_REVIEW.md`. They are not served until you approve them.
+- `npm test` checks that only English is live, and that selection falls back correctly.

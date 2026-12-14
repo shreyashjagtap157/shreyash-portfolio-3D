@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "deploy:cloudflare": "npm run build && cf deploy ./dist",
     "verify": "node scripts/verify.mjs",
-    "test": "node scripts/test-scroll-state.mjs"
+    "test": "node scripts/test-scroll-state.mjs && node scripts/test-i18n.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "8.16.8",
