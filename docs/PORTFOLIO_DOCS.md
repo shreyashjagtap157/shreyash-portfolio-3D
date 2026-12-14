@@ -263,7 +263,7 @@ Open http://localhost:4173. Always run this before deploying. It serves the same
 |---------|-------|-----|
 | Blank 3D area | WebGL disabled or unavailable | Enable hardware acceleration or try another browser. `SceneBoundary.jsx` catches the failure, so the text still renders |
 | `npm install` fails with a prefix error | A user-level `.npmrc` sets `prefix` | Remove the `prefix` line from the `.npmrc` in your home directory, or run `npm install` from a clean folder |
-| Fonts look like system fonts | Google Fonts blocked or offline | Check network access to fonts.googleapis.com (section 10) |
+| Fonts look like system fonts | Font files missing from `public/fonts/` | Check that the four `.woff2` files exist (section 10) |
 | Loader stuck | Browser throttles `requestAnimationFrame` in background tabs | Bring the tab to the foreground |
 | Theme not saved | Storage disabled or private mode | Expected. The default Void theme still loads |
 
@@ -371,12 +371,8 @@ No custom domain, routes, account settings or existing Worker configuration need
 
 ## 10. Fonts and assets
 
-- Display and body fonts (Space Grotesk, Inter) are loaded from Google Fonts in `index.html`. If the font host is blocked, the page falls back to system fonts. The `<link>` tags are:
-  ```html
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
-  ```
+- Display and body fonts (Space Grotesk, Inter) are self-hosted in `public/fonts/` and declared with `@font-face` in `styles.css`. No third-party font requests are made. Licence files are included.
+
 - Favicon: `public/favicon.svg`. Replace it with your own mark, keeping the file name.
 - Manifest: `public/manifest.json` (web app manifest).
 - Images: there are none. To add a photo or screenshot, place it in `public/` and reference it with a root-relative path.
@@ -426,7 +422,7 @@ Note: the last build was checked for compile errors only. The 3D scene and layou
 
 - The 3D scene is procedural. It is not a photoreal model, and it has not been compared side by side with hatom.com. Replace parts with GLB models using section 7 if you want a sculpted look.
 - Visual result is unverified. The sandbox had no working browser, so only the build was tested.
-- Fonts load from Google Fonts at runtime, so an offline first visit uses system fonts.
+- Fonts are self-hosted, so the site makes no third-party font requests.
 - The site has no CMS. All content changes require an edit to `data.js` and a rebuild.
 - The build has one large chunk (Three.js, about 804 kB). It is loaded lazily, but a very slow connection will feel it on the first visit.
 
